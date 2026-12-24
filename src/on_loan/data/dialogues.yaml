@@ -1,1 +1,625 @@
-revision: stub
+# Authored text. Rules, costs and gates live in narrative/comms.py; ids here must match it.
+#
+# Room variants: `sighted` also serves the desaturated and dashcam views, so it names no colors, and it
+# never names the place, because a throttled lease redacts names. Prose holds wherever patrols are.
+
+rooms:
+  N01:
+    sighted: >-
+      A pickup booth with its shutter stuck at half height and a printer trailing wet tape. Rain finds
+      three ways through the awning. The only street out runs in under the block, and the block climbs
+      until the rain hides it.
+    blind: >-
+      Rain on a tin awning, close enough to touch. A ticket printer chatters, stops, and chatters again.
+      Past it the street opens under something very large, and your own steps come back late.
+    thermal: >-
+      The printer glows like a coal and everything near it is wet and cold. Your handprint stays on the
+      counter, fading. Overhead, forty floors of sleeping people make one dull smear.
+    rf: >-
+      The printer is still asking a server for paper. Forty floors of locks, meters and baby monitors talk
+      over each other above you. Under all of it, your own eyes report in every nine seconds.
+
+  N02:
+    sighted: >-
+      Six turnstiles, two of them taped off, under a departures board that only lists delays. The tiles
+      are worn into a path where commuters cut the corner. Every way through the block starts from this
+      floor, and none of them is signposted for you.
+    blind: >-
+      The ceiling is high here. A dropped coin would ring for a while. An escalator grinds one bad step,
+      over and over, and a recorded voice apologizes for a train, then apologizes again.
+    thermal: >-
+      The escalator motor is a white brick under the floor. Benches keep the shapes of people who have
+      gone home. The tiles are cold except for one long line where a heating pipe runs beneath them.
+    rf: >-
+      Ticket gates trade handshakes with cards that are no longer here. The departures board pulls a fresh
+      excuse every ten seconds. A repo tracker has pinged off this ceiling often enough to wear a groove
+      in the log.
+
+  N03:
+    sighted: >-
+      A glass wall with a badge gate set in it, and a booth where a controller sits with the lamp turned
+      low. Beyond the glass a walkway hangs over nothing. A fire escape is bolted to the side of the
+      landing, as if somebody had asked about emergencies late in the project.
+    blind: >-
+      Air conditioning, the expensive kind, leaks around a sheet of glass. A badge reader ticks once a
+      second. Behind a thin partition a chair creaks and somebody turns a page of timetable.
+    thermal: >-
+      The glass is one cold slab with a warm seam where the gate motor sits. In the booth, a seated body
+      holds something hotter than itself in both hands. The fire escape is the temperature of the rain.
+    rf: >-
+      The badge reader calls for a credential every second and is rude about the answer. The booth runs
+      two radios, one of them illegal. Past the glass, the air is ruled into neat corporate channels.
+
+  N04:
+    sighted: >-
+      A narrow deck of steel and glass, strung across an office well twenty floors deep. Planters line the
+      rail with every leaf wiped clean. At the east end, two small dark lenses face each other across the
+      deck at shin height.
+    blind: >-
+      Your steps ring, and the ring falls a long way before it stops. Somewhere below, water runs over
+      something ornamental. The air smells of floor polish and wet soil.
+    thermal: >-
+      Cold glass, cold rail, and warm soil in the planters under their lamps. Twenty floors down, the
+      boilers make a small bright square. You had been trying not to think about the twenty floors.
+    rf: >-
+      A trip beam guards the east end, keyed in threes, one beat armed and two idle. The planters report
+      their soil moisture to a gardener in another time zone. Every pane of glass has a serial number and
+      would like you to know it.
+
+  N05:
+    sighted: >-
+      A waiting room that learned its manners from an airport, with rope lanes, a scanner arch, one desk
+      and no chairs. The desk screen shows a polite face that turns when you do. The floor is spotless
+      except where you have been.
+    blind: >-
+      Carpet, the only carpet in the block, and a hush that somebody paid for. The scanner arch hums one
+      flat note. A pleasant voice thanks you for your patience before you have shown any.
+    thermal: >-
+      The scanner arch burns like an oven door left open. The desk is warm where the screen is and cold
+      where a clerk's elbows ought to be. The carpet keeps your footprints a little longer than you
+      would like.
+    rf: >-
+      The desk, the arch and the carpet share one network, and all of it has noticed you. A trip beam
+      guards the west side, keyed in threes. An extraction beacon idles on a reserved channel, waiting to
+      be needed.
+
+  N06:
+    sighted: >-
+      A boiler room scrubbed until it could pass for a surgery. One reclining chair, one good lamp,
+      instruments laid out by size on a clean towel. A service lift waits behind a curtain, and the door
+      to the east sweats.
+    blind: >-
+      Antiseptic first, then the damp it is there to cover. An autoclave ticks as it cools. Somebody is
+      washing their hands and counting under their breath.
+    thermal: >-
+      The autoclave is the brightest thing in the room and the chair is the coldest. One body stands at
+      the sink, unhurried, a textbook thirty-seven. The east door leaks tunnel air ten degrees colder.
+    rf: >-
+      Almost silence. The walls are lined with something, and whoever lined them did it properly. One
+      drawer of old implants still whispers serial numbers to owners who are not coming back.
+
+  N07:
+    sighted: >-
+      A brick tunnel with the city's runoff moving through it at knee height. Somebody chalked depth marks
+      along one wall and gave up at the fourth. The lamps give out before the next bend does.
+    blind: >-
+      Water at the knees, pulling east. It slaps brick close by on both sides, so you can walk this with
+      one hand on the wall. The roof drips in a rhythm that is nearly music and then is not.
+    thermal: >-
+      The water is black with cold and so is the brick, all but one patch. In the south wall a steam vent,
+      just wide enough for shoulders, breathes warm air at you. The warmth carries on behind the brick for
+      a long way.
+    rf: >-
+      Nothing. Brick and moving water eat every signal, and the quiet has weight. Your own eyes keep
+      trying to phone home and failing.
+
+  N08:
+    sighted: >-
+      Pipes as thick as tree trunks come in from every side and meet at a wall of valves. The handwheels
+      are polished by use and tagged with dates that nobody kept to. The walkway east runs straight past
+      the relief nozzles.
+    blind: >-
+      Heat on your face and iron under your boots. Old pipes knock on all sides. The walkway east passes
+      close to the valves, and the valves are never quite quiet.
+    thermal: >-
+      White. Every pipe is a bar of light and the valves are too bright to look at. You steer by the cold
+      things, which are the handrail, the floor grate and the mouth of the shaft overhead.
+    rf: >-
+      Old iron, no opinions. One pressure gauge reports to a maintenance desk that closed four years ago.
+      A clean carrier tone leaks down the shaft from something very loud on the roof.
+
+  N09:
+    sighted: >-
+      Tin, chicken wire and a hundred folded birds, all pretending to be asleep. Hand-lettered name tags
+      run along the perches. The rain is louder up here, and the edge of the roof is closer than it
+      should be.
+    blind: >-
+      A hundred small throats, all muttering. There is grain underfoot, and wire that sings when the wind
+      leans on it. Quick light steps keep pace with you on the far side of the mesh.
+    thermal: >-
+      A wall of little hearts, packed close, every one of them forty-one degrees. One larger shape moves
+      among them and they do not mind. The tin roof is cold enough to hurt.
+    rf: >-
+      Every bird wears a ring, and every ring says its own name. A home-made receiver under the feed bins
+      is listening in on Repo. The noise of the city thins out here, as if it had never learned to climb.
+
+  N10:
+    sighted: >-
+      Poles and planks lashed to the back of an enormous sign, so close that the tubes buzz in your teeth.
+      Every board is wet. To the east a hatch with a keypad is set into the parapet, and a camera mount
+      swivels above it.
+    blind: >-
+      The buzz is everywhere, a hornet the size of a house. Planks give a little under each foot and come
+      back. Wind arrives from the east in long flat pushes.
+    thermal: >-
+      The tubes are ropes of fire and the planks between them are black. Heat creeps out along the poles,
+      so you can see where to hold and where not to. The hatch to the east is a cold square.
+    rf: >-
+      The sign drowns half the band. Under it, the hatch lock to the east talks to its keypad in a cipher
+      a child could break, and one has. A sweep controller counts in fours, two beats looking and two
+      beats away.
+
+  N11:
+    sighted: >-
+      Nine steel bowls the size of buses, all tipped at the same patch of cloud. Cables as thick as your
+      arm run between them under rubber mats. A square shaft opens in the floor behind a chain that has
+      never stopped anyone.
+    blind: >-
+      Motors turn something heavy by a hair, stop, and think about it. Rain drums on hollow steel, nine
+      notes, no two the same. Hot air and the knock of pipes come out of the floor.
+    thermal: >-
+      The bowls are cold plates against a colder sky, each with one hot bead at its center. The shaft in
+      the floor throws a column of heat you could dry a coat over. Under the third bowl the rubber mat is
+      worn smooth, the way a doorstep is.
+    rf: >-
+      It is like standing inside a bell. Nine transmitters run at full voice, with your own thoughts
+      somewhere behind them. The sweep controller on the west side counts in fours, two beats looking and
+      two beats away.
+
+  N12:
+    sighted: >-
+      The tunnel ends at a concrete apron where everything the block has washed off runs into the harbor.
+      Iron rungs climb the wall toward street lamps. The last high tide left its line above your head.
+    blind: >-
+      The echo goes. This is open air, with salt in it. Water sheets over concrete and drops into more
+      water, and above you a loose chain taps against iron rungs.
+    thermal: >-
+      The harbor is one flat sheet of cold. In the north wall the mouth of a steam vent glows at the
+      edges, and warm air rolls out of it across the concrete. The rungs going up are cold and plain.
+    rf: >-
+      Harbor traffic, far off and bored. Tugs, buoys, a ferry with its transponder stuck. Overhead, one
+      small lock is awake and asking for a cylinder.
+
+  N13:
+    sighted: >-
+      A road deck on concrete legs, four lanes wide, coned off years ago and never reopened. Past the east
+      rail the lamps march out along the water. Rain crosses them at an angle.
+    blind: >-
+      Wind with salt in it, and a wide flat nothing underfoot. Expansion joints clank one after another,
+      as if something were driving over them. East of here, water slaps at wooden posts.
+    thermal: >-
+      The road gives back a little of the day in long dull stripes. Everything past the east rail is water,
+      and therefore black. One lamp housing out there makes a warm dot to walk toward.
+    rf: >-
+      Toll readers with nobody to charge are still awake on the gantry. Two patrol channels overlap here,
+      so the deck is never off the record for long. To the east a single lock repeats itself, patient as a
+      buoy.
+
+  N14:
+    sighted: >-
+      Planks, black water between them, and a row of steel doors bolted to the last dry wall. One door has
+      a scanner and a slot the width of a cylinder. The scanner is there to look at the seal, and it does
+      not look at anything else.
+    blind: >-
+      Boards shift under you and the sea talks beneath them. A scanner hums at chest height, waiting. Off
+      to one side a coat sleeve brushes a rail and goes still.
+    thermal: >-
+      Cold doors, cold water, one small warm lens at chest height. A figure stands well back from the lamp
+      with both hands in its pockets. You can read a person's temperature and still not know what they
+      want.
+    rf: >-
+      The lock asks one question, over and over, about a seal. Nothing else out here is transmitting,
+      which takes effort.
+
+contacts:
+  vexcorp:
+    name: VEX-09
+    away: VexCorp Dispatch, courier accounts
+    here: VexCorp Dispatch, smiling from the desk screen
+  marrow:
+    name: Marrow
+    away: Night-shift transit controller, on the line
+    here: Night-shift transit controller, behind the booth glass
+  kestrel:
+    name: Dr. Kestrel
+    away: Implant medic, basement line
+    here: Implant medic, drying both hands
+  tiko:
+    name: Tiko
+    away: Pigeon-runner, rooftop channel
+    here: Pigeon-runner, sitting on a feed bin
+  sable:
+    name: Sable
+    away: The client
+    here: The client, a few steps off
+
+options:
+  vex_transmit:
+    label: Transmit the manifest
+    reply: >-
+      Thank you. Receiving now. Please leave the parcel open and the channel clear. Your cooperation has
+      been recorded, as has everything else.
+  vex_extract:
+    label: Hand yourself and the parcel over
+    reply: >-
+      Please set the cylinder on the tray and step through the arch. A colleague will be with you shortly.
+      You will not need your coat.
+
+  marrow_override_pay:
+    label: Buy the skybridge badge override
+    reply: >-
+      Thirty, received. The gate will read you as a maintenance crew, second shift, running late. Which at
+      this hour you are.
+    record: Skybridge badge override
+  marrow_override_favor:
+    label: Owe Marrow for the skybridge badge override
+    reply: >-
+      No fare tonight. Fine. Gate's open to you, and you're on my board as pending. Some night around ten
+      past three I'll need something moved, and you'll be the next departure.
+    record: Skybridge badge override
+  marrow_sniffer_pay:
+    label: Buy the RF Sniffer
+    reply:
+      N03: >-
+        Thirty. Here, under the glass. It hears locks and drones and nothing you'd call a wall. The sweep
+        on the roof runs a four-beat timetable and keeps to it, which is more than I can say for my trains.
+      N10: >-
+        Thirty, received. Third plank along, there's a sandwich box, it's in there. It hears locks and
+        drones and not one wall. That keypad by you runs to no timetable at all, so it'll open on request.
+    record: RF Sniffer
+  marrow_sniffer_favor:
+    label: Owe Marrow for the RF Sniffer
+    reply:
+      N03: >-
+        Take it on account. It hears locks and drones, not walls, so go at a walking pace. I'll call it in
+        some night with a worse timetable than this one.
+      N10: >-
+        Third plank along, sandwich box. Take it on account. It hears locks and drones, and it won't show
+        you a wall until you've met it. You're on my board now, departure time to be announced.
+    record: RF Sniffer
+  marrow_directions:
+    label: Ask Marrow the way to the pier
+    reply:
+      N01: >-
+        First leg. East, four minutes, no gate. You'll hear the departures voice saying sorry. That's the
+        concourse. It's been saying sorry since spring.
+      N02: >-
+        Second leg. Up the escalator, five minutes if it runs to time. Follow the bad step till you hear a
+        badge reader ticking. No gate before that one. The guard turns back at my landing, heavy boots, so
+        let them clear the platform first.
+      N03: >-
+        East through the badge gate, five minutes. It wants my override, so see to that first if you
+        haven't. After that you'll hear your own steps fall a long way. The guard works the same stretch in
+        heavy boots, on a loop, never early.
+      N04: >-
+        East, five minutes, and there's a trip laser at the end of the deck. One beat in three it's live.
+        Stop and listen before you board. Catch the wrong beat and the service terminates there.
+      N05: >-
+        East, four minutes. No gate, they only check arrivals. You'll hear wind, then road joints clanking,
+        and that's the overpass. Repo and the drone both call at that stop, so listen before you pull in.
+      N13: >-
+        Last leg. East, three minutes, terminates at the pier. You'll hear water on wooden posts. No gate
+        and nothing scheduled in between. Mind the gap. I do actually mean that one.
+
+  kestrel_thermal_favor:
+    label: Owe Kestrel for the Thermal Strip
+    reply: >-
+      Hold still. It sits across the brow and reads heat, through walls if they are thin. You will lose all
+      text while you wear it. Bring it back clean, and when I ask you for something, do not ask me why.
+    record: Thermal Strip
+  kestrel_thermal_clue:
+    label: Trade a parcel clue for the Thermal Strip
+    reply: >-
+      Say that again, slowly. Then it is being kept, not shipped. I have kept that kind of thing going
+      myself, and it does badly when it is dropped. Take the strip, no charge, and carry the cylinder
+      upright.
+  kestrel_bypass_favor:
+    label: Owe Kestrel for a 15-minute optic bypass
+    reply: >-
+      Look at the lamp. This will sting, and then it will be bright. You have fifteen minutes of full sight
+      from when I let go. I can do it once. A second attempt takes the nerve with it, so there is no second
+      attempt.
+    record: Fifteen-minute optic bypass
+  kestrel_bypass_clue:
+    label: Trade a parcel clue for a 15-minute optic bypass
+    reply: >-
+      That is not freight, then. That is a patient, or part of one. Sit. Fifteen minutes of full sight, one
+      time only, and we will call it a consultation.
+  kestrel_directions:
+    label: Ask Kestrel the way to the pier
+    reply:
+      N01: >-
+        East, four minutes, no gate. Listen for an escalator with one bad step and stop when you reach it.
+        If you are walking blind, count your paces. It gives the mind something to hold.
+      N02: >-
+        South, by the service ramp, six minutes, no gate. Follow the boiler noise and the antiseptic. Repo
+        uses that ramp too. If you hear a limp and a ring of keys, let them pass.
+      N06: >-
+        East, through the door that sweats, eight minutes. No gate. You will hear running water, and then
+        you will be in it to the knee. Put one hand on the wall and leave it there.
+      N07: >-
+        East, with the current, ten minutes. No gate. You will hear the water fade and the pipes grow loud.
+        That is correct. Keep going.
+      N08: >-
+        East, past the valves, ten minutes. They purge on a cycle, one beat in three. Listen. While they
+        scream, stay where you are. When they settle to a tick, walk, and do not stop to be brave.
+      N12: >-
+        Climb the rungs up to the pier, eight minutes. No gate and no valves. You will hear a loose chain
+        on iron, so put your hands where the sound is. The hard part is behind you. You did it well.
+
+  tiko_hatch:
+    label: Ask Tiko for the rooftop hatch code
+    reply: >-
+      Seven seven four one coo. Kidding, there's no coo. It does the keypad on the scaffolding. Don't write
+      it on your hand, the last guy wrote it on his hand.
+  tiko_dashcam:
+    label: Owe Tiko for the kid dashcam
+    reply: >-
+      Okay so it sees everything, even when your eyes don't, but it's slow. Whatever it shows you, that was
+      two moves ago. Biscuit wore it for a whole month and only crashed once. You owe me, and I remember
+      stuff, ask anybody.
+    record: Kid dashcam
+  tiko_offer:
+    label: Ask Tiko who buys an opened parcel
+    reply: >-
+      Wait, you opened it? Okay. Okay okay. I know a buyer. Nine hundred, no names, at the relay dishes on
+      the roof. They won't touch it if VexCorp's had a look, so don't send anybody anything. Call me when
+      you're standing there.
+  tiko_fence:
+    label: Sell the parcel to Tiko's buyer
+    reply: >-
+      That's them, behind the third dish, with the umbrella. Put it on the mat and step back. I asked them
+      once what they want with this stuff, and they were really nice about it, and I didn't like it.
+  tiko_directions:
+    label: Ask Tiko the way to the pier
+    reply:
+      N01: >-
+        East! Four minutes, there's only one way anyway, no gate. You'll hear it go all echoey and a robot
+        lady says sorry about the trains. My birds hate it in there. Nets.
+      N02: >-
+        North and then you climb, six minutes, no gate. Keep going till you hear my birds. There's a hundred
+        and eleven of them, so, you'll hear them. Repo comes this way too, all jingly.
+      N09: >-
+        Up! Seven minutes, no lock on that bit. It buzzes, that's the sign, you'll feel it in your teeth.
+        Hold the poles that don't buzz. The drone hangs about there, so if you hear rotors, wait a sec.
+      N10: >-
+        East, seven minutes, through the hatch. It's got a keypad, so get my code first if you didn't. Then
+        there's the drone sweep, it looks for two beats and looks away for two. Listen first and go when
+        it's looking away. Biscuit does it every day, and Biscuit's got one eye.
+      N11: >-
+        South, seven minutes, along the cable run, no gate. You want wind and clanky road noises. The drone
+        and Repo both go that way, so have a listen first. My fastest bird does it in nine seconds. Nine!
+      N13: >-
+        East, three minutes, straight at the water! You'll hear it slapping the posts. No hatch, no sweep,
+        no nothing. You're basically there.
+
+  sable_terms:
+    label: Ask Sable to repeat the terms
+    reply: >-
+      Pier 9. Before four. Seal whole. Six hundred if you come clean. That means no paid top-ups, and one
+      favor owing at most. Otherwise three-fifty. Broken seal, nothing.
+
+story:
+  opening:
+    - sender: Sable
+      text: >-
+        Cylinder's in your bag. Pier 9, the drop locker, before 04:00. Keep the seal whole. Don't ask it
+        questions.
+    - sender: VEYLAN OPTICS
+      text: >-
+        Good morning. Your eye lease payment is processing. Please continue to enjoy looking at things.
+
+  bounce:
+    - sender: VEYLAN OPTICS
+      text: >-
+        Your payment was declined. Your vision has been reduced to match your account and will go on
+        reducing until it is settled. Press R to top up, 40₵ for 10 minutes of full sight.
+      urgent: true
+    - sender: Sable
+      text: >-
+        Your lease dropped. I can see that from here. It changes nothing. Keep the seal whole. If it
+        breaks, I pay nothing, and Repo keeps your eyes.
+      opened: >-
+        Your lease dropped. So did your seal. I can't help with either.
+    - sender: VEX-09
+      text: >-
+        Good morning, courier. Dispatch notes a lapsed lease in your head and a parcel in your bag that we
+        did not send. We can settle both. Crack the seal with Shift+P, then open the comm with C and
+        transmit the manifest to this desk. We restore full optics for 72 hours and clear your account. If
+        you would rather not, Repo has your address. It is wherever you are looking.
+      opened: >-
+        Good morning, courier. Dispatch notes a lapsed lease in your head and an open parcel in your bag
+        that we did not send. We can settle both. Open the comm with C and transmit the manifest to this
+        desk. We restore full optics for 72 hours and clear your account. If you would rather not, Repo
+        has your address. It is wherever you are looking.
+      urgent: true
+
+  blind_start:
+    - sender: VEYLAN OPTICS
+      text: >-
+        Your eye lease lapsed at 02:06 and your vision has been withdrawn. Your earware is billed
+        separately and still works. Press Space to listen closely. Press R to top up, 40₵ for 10 minutes of
+        full sight.
+      urgent: true
+    - sender: Sable
+      text: >-
+        You're at the Entry Kiosk. Cylinder's in your bag. Pier 9, the drop locker, before 04:00. I know
+        you can't see. Walk by ear. Keep the seal whole. If it breaks, I pay nothing, and Repo keeps your
+        eyes.
+    - sender: VEX-09
+      text: >-
+        Good morning, courier. Dispatch notes that you are standing in the dark with a parcel we did not
+        send. We can settle both. Crack the seal with Shift+P, then open the comm with C and transmit the
+        manifest to this desk. We restore full optics for 72 hours and clear your account. Take your time.
+        Repo is on foot.
+      urgent: true
+
+  tier_1:
+    - sender: VEYLAN OPTICS
+      text: >-
+        Your account is now delinquent. Notices will be placed in your field of view until it is settled.
+        They cannot be looked around. Press R to top up, 40₵ for 10 minutes.
+      urgent: true
+
+  tier_0:
+    - sender: VEYLAN OPTICS
+      text: >-
+        Your vision has been withdrawn. Your earware is billed separately and still works. Thank you for
+        seeing with us.
+      urgent: true
+    - sender: Dr. Kestrel
+      text: >-
+        You will have gone dark about now. Stand still and breathe out. Press Space and listen before you
+        move. Then call whoever works the ground you are standing on. We can all talk a person through a
+        door.
+
+  first_strike:
+    - sender: VEX-09
+      text: >-
+        An incident has been logged against your account. Field policy allows for one. At the second, Repo
+        recovers the eyes on site, and we are sorry to say they do not carry anything for the pain.
+      urgent: true
+
+  seal_cracked:
+    - sender: Sable
+      text: The fuse just went dark. So did our deal. Don't bring it to me.
+      urgent: true
+    - sender: YOU
+      text: >-
+        There's a name on the manifest, an auditor who drowned in March. Pier 9 won't take a broken seal
+        now. Two ways left. VexCorp wants the manifest, so transmit it once
+        VEX-09 is on the comm. Or send VexCorp nothing, call Tiko, and ask who buys.
+
+  transmitted:
+    - sender: VEX-09
+      text: >-
+        Manifest verified. Audit is so pleased to hear from a colleague it buried in March. Your account is
+        clear, and your eyes are yours for 72 hours. Kindly bring the parcel to the Corporate Checkpoint and
+        ask this desk for extraction, or carry it to Pier 9, where you will be met. Before 04:00, please.
+        The courtesy expires with the hour.
+      urgent: true
+    - sender: Sable
+      text: So that was your price. I'd wondered.
+
+  late:
+    - sender: Marrow
+      text: >-
+        Board says a quarter of an hour, if that. At four sharp every door you're counting on tonight shuts,
+        and there's no later service. Whatever you've arranged, arrive.
+      urgent: true
+
+parcel:
+  sighted:
+    sealed: >-
+      A steel cylinder as long as your forearm, with a biometric fuse across the lid and no sender. Someone
+      has written THIS WAY UP on it by hand and, underneath, PLEASE. It is heavier at one end.
+    opened: >-
+      In clear gel, in a ring of contacts, sits an ocular cortex module, the living part of a brain that
+      does the seeing. The manifest names the donor as Ilse Rademaker, VexCorp Audit, drowned in March. The
+      surgical consent is signed nine days after the funeral. Under contents it lists what those eyes
+      recorded, which is VexCorp's second set of books.
+  blind:
+    sealed: >-
+      Cold steel, a forearm long, with a raised fuse across the lid. One end is heavier, and the weight
+      settles a moment after you do. You notice you have been holding it upright.
+    opened: >-
+      Your fingers find gel, a ring of contacts, and something soft that you stop touching. The manifest
+      plate is embossed, so you read it with your thumb. Ocular cortex module. Donor Ilse Rademaker,
+      VexCorp Audit, drowned in March, consent signed nine days after the funeral. Contents, everything
+      those eyes saw in the audit room.
+  warm:
+    sealed: >-
+      The steel is cold. What it holds is not. Something the size of a walnut sits at a steady 36.8 degrees,
+      the same as the inside of your mouth. There is a cryo pack in the lid, charged and never fired.
+      Somebody planned for freezing this and hoped not to.
+    opened: >-
+      A walnut of tissue burns white in cooler gel, 36.8 degrees and holding, with the cryo pack still
+      unfired beside it. The strip cannot read the manifest plate, but your thumb can. Ocular cortex module,
+      living. Donor Ilse Rademaker, VexCorp Audit, drowned in March, consent signed nine days after the
+      funeral. Somebody died on paper and mailed out what they had seen.
+  beacon:
+    sealed: >-
+      There is a beacon in there, wrapped in foil to keep it quiet. It leaks one line, a VexCorp asset tag,
+      and the number is from the personnel range, not freight. The status field says DECEASED. It was
+      updated four minutes ago.
+    opened: >-
+      With the lid off, the VexCorp beacon reads in clear. Ocular cortex module, donor Ilse Rademaker,
+      Audit. Employee status, drowned in March. Module status, alive. Consent was filed nine days after
+      the funeral, along with an index of everything those eyes saw in the audit room.
+  pulse:
+    sealed: >-
+      You hold the cylinder to your ear and keep still. There is a pump inside, very small, turning over at
+      1.1 hertz. That is sixty-six to the minute. You have the same thing going in your own chest, a little
+      faster.
+    opened: >-
+      Without the lid the pump is plain to hear, 1.1 hertz, feeding something soft in a bath of gel. The
+      manifest plate speaks when you touch it. Ocular cortex module, living. Donor Ilse Rademaker, VexCorp
+      Audit, drowned in March, consent recorded nine days after the funeral. Then it starts to list what
+      those eyes saw in the audit room, and it does not stop for some time.
+
+endings:
+  GHOST_COURIER:
+    title: Ghost Courier
+    reward: 600
+    outcome: "+600₵ from Sable. Your eyes stay yours."
+    epilogue: >-
+      The locker takes the cylinder and shuts without a sound. Sable counts six hundred into your hand and
+      does not ask how you got here. By five the arrears are paid, and the notices leave your sight one at
+      a time, like guests. In the morning nobody calls. A week later the obituaries print a correction, one
+      line, very small, and you read it twice.
+  INDENTURED_EYES:
+    title: Indentured Eyes
+    reward: 350
+    outcome: "+350₵ from Sable. The rest of it already belonged to other people."
+    epilogue: >-
+      The seal is whole, so Sable pays. Then Sable looks at what you owe, and pays less. By breakfast your
+      phone has rung twice, and both callers were very pleasant about it. You will be carrying other
+      people's things for a good while yet. They let you keep the eyes, since you will need them for the
+      work.
+  COMPANY_ASSET:
+    title: Company Asset
+    reward: 0
+    outcome: "0₵. Your account is cleared, your eyes are lit for 72 hours, and VexCorp has the parcel."
+    epilogue: >-
+      They take the cylinder in both hands, the way you would lift a sleeping child. Your account reads
+      zero, which is the kindest number you have seen all year. For seventy-two hours you see everything,
+      every sign and every price and every face. On the second day one of the faces is the auditor's, going
+      into a building you have delivered to. On the third VEX-09 calls about a job, and your left eye
+      flickers while it waits for your answer.
+  BLACK_MARKET_FENCE:
+    title: Black Market Fence
+    reward: 900
+    outcome: "+900₵ from Tiko's buyer. Sable and VexCorp both have your name now."
+    epilogue: >-
+      The buyer weighs the cylinder in one hand, smiles at it, and is gone before the rain can settle on
+      the mat. Nine hundred is more than you have ever held at once. It pays for eyes with nobody's logo in
+      them, fitted under a good lamp by someone who does not ask. Tiko names a pigeon after you. For months
+      you look for the auditor in the news, and you go on not finding them.
+  REPO_FLATLINED:
+    title: "Repo: Flatlined"
+    reward: 0
+    outcome: "0₵. Repo has your eyes, and nobody has the parcel."
+    epilogue: >-
+      The second time, nobody asks you to step back. Someone reads out a paragraph about recovered property
+      while someone else kneels on your arm. They are careful with the eyes, which are worth money. The last
+      thing you hear from Veylan Optics is a survey. The cylinder has rolled a little way off, and if you
+      hold your breath, you can hear it keeping time.
+  DEAD_DROP_MISSED:
+    title: Dead Drop Missed
+    reward: 0
+    outcome: "0₵. The locker is shut, and so is every other offer."
+    epilogue: >-
+      At 04:00 the lock on Pier 9 turns over once and goes to sleep. Whoever wanted the cylinder an hour ago
+      does not want it now, and the numbers you have for them ring in empty rooms. You take it home, because
+      you cannot think where else it would go. Around dawn it stops being heavy at one end. You put it in a
+      drawer, the right way up.
