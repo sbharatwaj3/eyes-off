@@ -1,0 +1,39 @@
+[project]
+name = "on-loan"
+version = "0.1.0"
+description = "Your Eyes Are On Loan: a cyberpunk terminal game where the interface is your repossessable eyesight."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "textual>=8.2.8",
+    "pydantic>=2.10",
+    "pyyaml>=6.0",
+]
+
+[project.scripts]
+on-loan = "on_loan.app:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "ruff"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 110
+extend-exclude = [".worktrees"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+# Enum bases follow the spec's `str, Enum` contracts.
+ignore = ["UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
