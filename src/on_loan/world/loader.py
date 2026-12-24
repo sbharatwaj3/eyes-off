@@ -57,7 +57,10 @@ def _check_graph(data: WorldData) -> None:
             _require(edge.exit_id not in exit_ids, f"{where}: duplicate exit id {edge.exit_id}")
             exit_ids.add(edge.exit_id)
             _require(edge.to_node in nodes, f"{where}: missing node {edge.to_node}")
-            _require(not edge.hazard_tag or edge.hazard_tag in hazards, f"{where}: unknown hazard {edge.hazard_tag}")
+            _require(
+                not edge.hazard_tag or edge.hazard_tag in hazards,
+                f"{where}: unknown hazard {edge.hazard_tag}",
+            )
             back = [e for e in nodes[edge.to_node].edges if e.to_node == node.id]
             _require(bool(back), f"{where}: no return edge")
             _require(
