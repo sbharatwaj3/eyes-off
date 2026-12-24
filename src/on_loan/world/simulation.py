@@ -91,12 +91,12 @@ class WorldSimulation:
                 retreat = departure if edge else state.last_safe_node_id
                 update["current_node_id"] = retreat
                 update["elapsed_minutes"] += RETREAT_MINUTES
-                text += f" You fall back to {state.node(retreat).name} and lose {RETREAT_MINUTES} minutes."
+                text += f" You are driven back and lose {RETREAT_MINUTES} minutes."
             event = GameEvent(kind="intercept", turn=turn, text=text, urgent=True)
         elif edge:
             update["last_safe_node_id"] = departure
             update["route_history"] = (*state.route_history, target)
-            event = GameEvent(kind="move", turn=turn, text=f"You reach {state.node(target).name}.")
+            event = GameEvent(kind="move", turn=turn, text="You make it through.")
 
         return WorldStep(
             state=state.model_copy(update=update),

@@ -386,3 +386,13 @@ def test_found_paths_replay_cleanly_in_the_real_simulation(route):
         assert (state.current_node_id, state.intercept_strikes, state.elapsed_minutes) == ("N14", 0, minutes)
     # guards against a search that ignores patrols and hazards altogether
     assert delayed
+
+
+def test_event_text_names_no_place():
+    """Events show at every optics tier, including ones that redact signage."""
+    move = SIM.advance(state_at("N01"), 4, real_edge("N01", "N02"))
+    moving = SIM.advance(state_at("N02", patrols=[("N09", "N03")]), 5, real_edge("N02", "N03"))
+    stationary = SIM.advance(state_at("N03", patrols=[("N04", "N03")], last_safe_node_id="N02"), 2)
+    for step in (move, moving, stationary):
+        (event,) = step.events
+        assert not [n.name for n in SIM.data.nodes if n.name in event.text]
