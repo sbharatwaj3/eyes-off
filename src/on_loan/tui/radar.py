@@ -10,7 +10,7 @@ from textual.content import Content
 from textual.widget import Widget
 from textual.widgets import Static
 
-from on_loan.contracts import AudioCue, OpticsTier, PerceivedExit, PlayerView
+from on_loan.contracts import AudioCue, CommMessage, OpticsTier, PerceivedExit, PlayerView
 
 # Component classes every screen defines, so view text can be styled without going through markup.
 INK = {"accent", "emph", "warn", "faint"}
@@ -161,12 +161,11 @@ def show_room(pane: Pane, view: PlayerView) -> None:
     pane.show(frame.current_room_title, parts)
 
 
-def message_lines(view: PlayerView) -> list[Content]:
-    """Newest first, so the top of the feed is always the news."""
+def message_lines(messages: Iterable[CommMessage]) -> list[Content]:
     return [
         Content.assemble(
             (f"{'!! ' if m.urgent else ''}{m.clock_str} {m.sender}: ", ".warn" if m.urgent else ".accent"),
             m.text,
         )
-        for m in reversed(view.messages)
+        for m in messages
     ]

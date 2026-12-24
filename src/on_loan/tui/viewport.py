@@ -209,7 +209,8 @@ class OcularViewport(Widget):
         ]
         framed = len(text) <= height - 2
         body = height - 2 if framed else height  # too low for a full border: keep the words
-        text = [""] * ((body - len(text)) // 2) + text[:body]
+        last = max(body, 3)  # the third row is the price, so a low box drops the first row, not that one
+        text = [""] * ((body - len(text)) // 2) + text[:last][-body:]
         text += [""] * (body - len(text))
         lines = [f"┃{line.center(width - 2)}┃" for line in text]
         if framed:

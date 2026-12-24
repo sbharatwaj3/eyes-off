@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Vertical, VerticalScroll
@@ -16,6 +18,7 @@ from on_loan.contracts import (
     RENEWAL_COST,
     SWAP_MINUTES,
     CommActionCommand,
+    CommMessage,
     HardwareMod,
     PlayerView,
     SwapHardwareCommand,
@@ -79,6 +82,23 @@ class Dialog(ModalScreen[object]):
         self.finish(None)
 
 
+class IncomingModal(Dialog):
+    """New messages, in the order they came. The feed on the HUD is too small to carry the story."""
+
+    def __init__(self, messages: Sequence[CommMessage]) -> None:
+        super().__init__("INCOMING", [Content("\n\n").join(message_lines(messages))], Choice("Close"))
+
+
+class SaveFailedModal(Dialog):
+    def __init__(self, error: str) -> None:
+        super().__init__(
+            "SAVE FAILED",
+            [Content(error), Content("Quitting now loses this run.")],
+            Choice("Stay in the run"),
+            Choice("Quit without saving", True),
+        )
+
+
 class RenewModal(Dialog):
     def __init__(self, view: PlayerView) -> None:
         lease = view.lease
@@ -122,7 +142,10 @@ class CommModal(Dialog):
                 body.append(Choice(label, command, disabled=not option.available))
                 if option.unavailable_reason:
                     body.append(Static(Content(f"NO: {option.unavailable_reason}"), classes="note"))
-        body += [Content.assemble(("\nLOG, NEWEST FIRST", ".accent")), lines(message_lines(view))]
+        body += [
+            Content.assemble(("\nLOG, NEWEST FIRST", ".accent")),
+            lines(message_lines(reversed(view.messages))),
+        ]
         super().__init__("COMM DIALER // FAVOR LEDGER", body, Choice("Close"))
 
 

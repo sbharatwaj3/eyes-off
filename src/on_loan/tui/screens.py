@@ -41,8 +41,10 @@ from .modals import (
     Dialog,
     HardwareModal,
     HelpModal,
+    IncomingModal,
     ParcelModal,
     RenewModal,
+    SaveFailedModal,
 )
 from .radar import (
     INK,
@@ -259,6 +261,8 @@ class HudScreen(Screen[None]):
         self.set_class(self.app.size.height >= TALL, "-tall")
         self.show_view()
         self.show_notice([event for event in self.view.events if event.turn == self.view.turn])
+        if self.view.turn == 0 and self.view.messages:
+            self.app.push_screen(IncomingModal(self.view.messages))
 
     def on_resize(self) -> None:
         self.query_one(StatusStrip).show(self.view)
@@ -280,7 +284,7 @@ class HudScreen(Screen[None]):
         self.query_one(ExitBar).show(frame.exits, blind=frame.viewport_mode is ViewportMode.BLACKOUT)
         show_sonar(self.query_one("#radar", Pane), view)
         show_room(self.query_one("#room", Pane), view)
-        self.query_one("#comms", Pane).show("COMM FEED", message_lines(view))
+        self.query_one("#comms", Pane).show("COMM FEED", message_lines(reversed(view.messages)))
 
     def show_notice(self, events: Sequence[GameEvent] = (), problem: str = "") -> None:
         """What just happened. Stays until the next action replaces it."""
@@ -290,7 +294,6 @@ class HudScreen(Screen[None]):
         parts += [
             Content.assemble(("!! " if e.urgent else "> ", ".warn" if e.urgent else ".accent"), e.text)
             for e in ranked
-            if e.kind != "parcel"  # the parcel dialog shows it
         ]
         if self.view.frame.lease_warning:
             parts.append(Content.assemble(("SIGHT ", ".accent"), self.view.frame.lease_warning))
@@ -319,10 +322,15 @@ class HudScreen(Screen[None]):
                 self._after_failed_record,
             )
             return None
+        news = outcome.view.messages[len(self.view.messages) :]
         self.view = outcome.view
         self.show_view()
         if not self.view.summary:
-            self.show_notice(outcome.events, "" if outcome.ok else outcome.error or "Not possible.")
+            # The parcel dialog shows a reading itself.
+            events = () if isinstance(command, InspectParcelCommand) and outcome.ok else outcome.events
+            self.show_notice(events, "" if outcome.ok else outcome.error or "Not possible.")
+            if news:
+                self.app.push_screen(IncomingModal(news))
         return outcome
 
     def _ready(self) -> None:
@@ -381,18 +389,12 @@ class HudScreen(Screen[None]):
         self.show_notice([GameEvent(kind="system", turn=self.view.turn, text=f"Motion: {state}.")])
 
     def action_save_quit(self) -> None:
+        if any(isinstance(s, SaveFailedModal) for s in self.app.screen_stack):
+            return  # Ctrl+Q again: already asking
         try:
             self.session.save()
         except GameHostError as error:
-            self.app.push_screen(
-                Dialog(
-                    "SAVE FAILED",
-                    [Content(str(error)), Content("Quitting now loses this run.")],
-                    Choice("Stay in the run"),
-                    Choice("Quit without saving", True),
-                ),
-                lambda leave: leave and self.app.exit(),
-            )
+            self.app.push_screen(SaveFailedModal(str(error)), lambda leave: leave and self.app.exit())
         else:
             self.app.exit()
 

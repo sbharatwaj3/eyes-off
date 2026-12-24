@@ -10,6 +10,7 @@ from test_tui import flat
 from on_loan.app import LocalHost
 from on_loan.contracts import EndingId, HardwareMod, MoveCommand, OpticsTier, ViewportMode
 from on_loan.tui import OnLoanApp
+from on_loan.tui.modals import IncomingModal
 from on_loan.tui.screens import EndingScreen, HudScreen, TitleScreen
 
 SMALL, LARGE = (80, 24), (140, 40)
@@ -21,6 +22,7 @@ class Player:
 
     def __init__(self, app, pilot):
         self.app, self.pilot = app, pilot
+        self.calls = []
 
     @property
     def screen(self):
@@ -31,13 +33,20 @@ class Player:
         return next(s for s in self.app.screen_stack if isinstance(s, HudScreen)).session
 
     async def press(self, *keys):
+        """Press keys one at a time, reading and closing any call that comes in."""
         for key in keys:
-            await self.pilot.press(key)
-            await self.pilot.pause()
-            for _ in range(20):  # the HUD drops input until the frame it belongs to is drawn
-                if not getattr(self.screen, "_busy", False):
-                    break
-                await self.pilot.pause(0.01)
+            await self._press(key)
+            if isinstance(self.screen, IncomingModal):
+                self.calls.append(flat(self.app))
+                await self._press("enter")
+
+    async def _press(self, key):
+        await self.pilot.press(key)
+        await self.pilot.pause()
+        for _ in range(20):  # the HUD drops input until the frame it belongs to is drawn
+            if not getattr(self.screen, "_busy", False):
+                break
+            await self.pilot.pause(0.01)
 
     async def choose(self, label):
         """Arrow down an open dialog or menu to the button that says `label`, then press Enter."""
@@ -221,3 +230,22 @@ async def test_paying_for_sight(ledger):
         view = p.engine.view()
         assert (view.credits, view.lease.renewals_purchased) == (70, 1)
         assert view.frame.optics_tier is OpticsTier.FULL_LEASE
+
+
+async def test_the_story_reaches_the_player(ledger):
+    """The opening, the bounce, a deal and a refused locker, all seen without hunting for them."""
+    async with playing(ledger) as p:
+        await p.choose("New Run")
+        assert "Cylinder's in your bag" in p.calls[-1]
+        await p.walk(["N02", "N06"])
+        bounce = p.calls[-1]
+        assert bounce.index("payment was declined") < bounce.index("Your lease dropped")
+        await p.comm("Ask Kestrel the way")
+        assert "through the door that sweats" in p.calls[-1]
+        await p.press("P")
+        await p.choose("Crack the seal")
+        assert "Two ways left" in p.calls[-1]
+        assert "The fuse snaps" in flat(p.app, "#notice")
+        await p.walk(UNDERBELLY[2:])
+        assert isinstance(p.screen, HudScreen)
+        assert "The locker reads the broken fuse" in flat(p.app, "#notice")

@@ -53,6 +53,7 @@ from on_loan.tui.modals import (
     RenewModal,
 )
 from on_loan.tui.screens import EndingScreen, HudScreen, ResizeScreen, TitleScreen
+from on_loan.tui.viewport import Canvas, OcularViewport
 
 SMALL, LARGE = (80, 24), (140, 40)
 SIZES = pytest.mark.parametrize("size", [SMALL, LARGE], ids=["80x24", "140x40"])
@@ -976,3 +977,43 @@ async def test_starting_too_small():
         await p.pilot.resize_terminal(*SMALL)
         await p.pilot.pause(0.1)
         assert isinstance(p.app.screen, TitleScreen)
+
+
+def test_a_low_billing_box_keeps_the_way_to_pay():
+    canvas = Canvas(47, 13)
+    rect = OcclusionRect(x_pct=0, y_pct=0, w_pct=0.3, h_pct=0.15, banner_text=BILLING_BANNER)
+    OcularViewport._draw_bill(canvas, rect, 0, 0, 14, 2)
+    shown = "\n".join("".join(cell[0] for cell in row) for row in canvas.cells)
+    assert "DELINQUENT" in shown and "[R] PAY 40₵" in shown
+
+
+async def test_urgent_parcel_news_is_shown():
+    news = GameEvent(kind="parcel", turn=4, text="The locker stays shut.", urgent=True)
+    view = make_view()
+    async with play(FakeSession(view, outcomes=[TurnOutcome(ok=True, events=(news,), view=view)])) as p:
+        await p.press("full_stop")
+        assert "The locker stays shut." in text(p.app, "#notice")
+
+
+@SIZES
+async def test_new_messages_open_as_a_call_in_the_order_they_came(size):
+    before = make_view()
+    reply = CommMessage(turn=5, clock_str="02:41", sender="Marrow", text="Word " * 70 + "done.")
+    story = CommMessage(turn=5, clock_str="02:41", sender="Sable", text="So that was your price.")
+    after = make_view(messages=(*before.messages, reply, story))
+    async with play(FakeSession(before, outcomes=[TurnOutcome(ok=True, view=after)]), size) as p:
+        await p.press("full_stop")
+        shown = flat(p.app, "#dialog")
+        assert "INCOMING" in shown and "Four o'clock" not in shown
+        assert shown.index("done.") < shown.index("So that was your price.")
+        await p.press("enter")
+        assert isinstance(p.app.screen, HudScreen)
+
+
+async def test_quitting_twice_after_a_failed_save_asks_once():
+    session = FakeSession(make_view())
+    session.save_error = "Disk is full."
+    async with play(session) as p:
+        await p.press("ctrl+q", "ctrl+q")
+        await p.press("enter")
+        assert isinstance(p.app.screen, HudScreen)

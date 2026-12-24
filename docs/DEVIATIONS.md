@@ -10,12 +10,14 @@ Each of these was a deliberate choice. The original document is kept unchanged i
 4. **Listening to the parcel is worth something.** The spec mentions trading Kestrel a "parcel clue". Inspecting the parcel with the thermal strip, the RF sniffer, or right after Active Listen earns one clue trade, so attention can replace a favor.
 5. **Thermal vision shows no locks or hazards on the map.** The spec left this open; a heat sensor should not be able to read a keypad.
 6. **Payouts.** The spec asked for rewards without amounts: Ghost Courier 600₵, Indentured Eyes 350₵, Black Market Fence 900₵, the others nothing.
+7. **Messages arrive as a call.** At 80x24 the comm feed has room for about three lines, which hid the missed payment and VexCorp's offer. New messages now open in a dialog you dismiss with Enter. The feed and the log under `C` still keep them all.
+8. **The drone lingers at the relay dishes.** With the obvious patrol loop it passed over every second turn, so stopping there to sell the parcel always got you caught. The tests now also check that every place you can make a deal has a safe moment to stand still.
 
 ## Changes under the hood
 
-7. **`engine.py` is its own module.** The spec put the engine, the app and the CLI in one `app.py`.
-8. **Patrol history travels inside the world state**, keyed by turn, instead of being passed to `perceive()` separately. The two cannot get out of step.
-9. **The frame carries map links.** A map cannot be drawn from a list of nodes alone.
-10. **The interface never receives node ids**, only opaque exit ids and grid positions, so it cannot leak a hidden path even by accident.
-11. **Pickups, extraction and the black-market sale are comm options** tied to a location. The spec implied extra actions but listed no commands for them.
-12. **Some contract details changed before they were frozen:** command deserialization uses a discriminated union, run ids are stable strings so a run cannot be recorded twice, and `TurnOutcome` carries a sanitized view.
+9. **`engine.py` is its own module.** The spec put the engine, the app and the CLI in one `app.py`.
+10. **Patrol history travels inside the world state**, keyed by turn, instead of being passed to `perceive()` separately. The two cannot get out of step.
+11. **The frame carries map links.** A map cannot be drawn from a list of nodes alone.
+12. **The interface never receives node ids**, only opaque exit ids and grid positions, so it cannot leak a hidden path even by accident.
+13. **Pickups, extraction and the black-market sale are comm options** tied to a location. The spec implied extra actions but listed no commands for them.
+14. **Some contract details changed before they were frozen:** command deserialization uses a discriminated union, run ids are stable strings so a run cannot be recorded twice, and `TurnOutcome` carries a sanitized view.
