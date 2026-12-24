@@ -1,4 +1,5 @@
 import heapq
+import math
 import random
 import re
 from importlib import resources
@@ -12,6 +13,11 @@ from on_loan.contracts import WAIT_MINUTES, HardwareMod, PatrolSnapshot
 from on_loan.world import WorldLoadError, WorldSimulation, load_world, parse_world
 
 PACKAGED = resources.files("on_loan.data").joinpath("sector9.yaml")
+
+
+def test_an_impossible_date_is_a_load_error():
+    with pytest.raises(WorldLoadError, match="invalid YAML"):
+        parse_world("revision: 2020-13-45")
 
 
 def player_text(data):
@@ -274,7 +280,7 @@ def test_patrol_history_keeps_the_last_five_turns():
 
 # --- solvability ------------------------------------------------------------
 
-SCHEDULE = 12  # lcm of the patrol loops (6, 4, 12) and hazard periods (3, 4, 3)
+SCHEDULE = math.lcm(*(len(p.waypoints) for p in SIM.data.patrols), *(h.period for h in SIM.data.hazards))
 
 # name: (nodes in order, flags, equipped mod, the route's own hazard, straight-line minutes)
 ROUTES = {

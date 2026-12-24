@@ -16,7 +16,7 @@ def parse_world(text: str) -> WorldData:
     """Safely parse and validate scenario YAML."""
     try:
         raw = yaml.safe_load(text)
-    except yaml.YAMLError as exc:
+    except (yaml.YAMLError, ValueError) as exc:
         raise WorldLoadError(f"invalid YAML: {exc}") from exc
     if not isinstance(raw, dict):
         raise WorldLoadError("scenario must be a mapping at the top level")
