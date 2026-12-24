@@ -46,7 +46,7 @@ class RunLedger:
             with closing(sqlite3.connect(self._path, autocommit=False)) as db, db:
                 self._check_schema(db)
                 yield db
-        except (sqlite3.Error, OSError) as error:
+        except (sqlite3.Error, OSError, ValueError) as error:  # ValueError: undecodable or nonsense values
             raise GameHostError(f"Cannot use the run ledger at {self._path}: {error}.") from error
 
     def _check_schema(self, db: sqlite3.Connection) -> None:
@@ -75,12 +75,12 @@ class RunLedger:
             rows = db.execute(
                 "SELECT ending, COUNT(*), MIN(elapsed_minutes) FROM on_loan_runs GROUP BY ending"
             ).fetchall()
-        best = {ending: minutes for ending, _, minutes in rows}
-        return LedgerStats(
-            total_runs=sum(count for _, count, _ in rows),
-            discovered=tuple(ending for ending in EndingId if ending.value in best),
-            best_ghost_minutes=best.get(EndingId.GHOST_COURIER.value),
-        )
+            best = {ending: minutes for ending, _, minutes in rows}
+            return LedgerStats(
+                total_runs=sum(count for _, count, _ in rows),
+                discovered=tuple(ending for ending in EndingId if ending.value in best),
+                best_ghost_minutes=best.get(EndingId.GHOST_COURIER.value),
+            )
 
     def save_checkpoint(self, snapshot: EngineSnapshot) -> None:
         with self._transaction() as db:
