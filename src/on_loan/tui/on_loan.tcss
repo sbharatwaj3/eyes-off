@@ -1,1 +1,225 @@
-/* Diegetic themes. */
+/* One palette per way of seeing. Each mode sets a background, an ink, and four inks for emphasis;
+   shapes and words carry every state, so color is never the only signal. */
+
+Screen { background: #090B12; color: #C4EEF5; }
+.accent { color: #00F0FF; }
+.emph { color: #FCEE0A; text-style: bold; }
+.warn { color: #FF4FB0; text-style: bold; }
+.faint { color: #5F7C8C; }
+
+.mode-monochrome {
+    background: #0B0F13; color: #A9B9C0;
+    .accent { color: #8FB4BF; }
+    .emph { color: #DCE8EC; }
+    .warn { color: #F2F6F7; text-style: bold; }
+    .faint { color: #63737A; }
+}
+.mode-blackout {
+    background: #0B0604; color: #FFC878;
+    .accent { color: #FF9A2E; }
+    .emph { color: #FFE9C2; }
+    .warn { color: #FF5A4A; }
+    .faint { color: #8A6238; }
+}
+.mode-thermal {
+    background: #0E0A2C; color: #CBC3F4;
+    .accent { color: #FF8A2B; }
+    .emph { color: #FFF3E0; }
+    .warn { color: #FFB45E; }
+    .faint { color: #6F66AE; }
+}
+.mode-rf {
+    background: #03110A; color: #93E6B8;
+    .accent { color: #0FE082; }
+    .emph { color: #DBFFEB; }
+    .warn { color: #E9FF6B; }
+    .faint { color: #3F8661; }
+}
+.mode-dashcam {
+    background: #0F120D; color: #B9C7A9;
+    .accent { color: #9DBA83; }
+    .emph { color: #ECF3E2; }
+    .warn { color: #F0E3A0; }
+    .faint { color: #69765D; }
+}
+
+/* --- HUD ------------------------------------------------------------------------------------- */
+
+#status { height: 2; padding: 0 1; }
+#sight { height: 1fr; }
+#viewport { width: 48; height: 1fr; text-wrap: nowrap; }
+#side { width: 1fr; }
+#radar { height: 6; }
+#room { height: 4; }
+#comms { height: 1fr; }
+#deck { height: 7; }
+#exits { height: auto; max-height: 100%; }
+#notice { height: 1fr; border: none; }
+#keys { height: 1; text-align: center; }
+
+Pane {
+    border-top: solid #1F6A78;
+    border-title-color: #00F0FF;
+    border-title-style: bold;
+    padding: 0 0 0 2;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #1F6A78;
+    scrollbar-color-hover: #00F0FF;
+    scrollbar-background: #090B12;
+    scrollbar-background-hover: #090B12;
+    background: transparent;
+}
+Pane:focus { border-top: heavy #00F0FF; }
+Pane > Static { height: auto; }
+
+/* The dead picture shrinks and the ears take the room. */
+.mode-blackout #viewport { width: 21; }
+.mode-blackout #radar { height: 6; }
+.mode-blackout #deck { height: 9; }
+.mode-blackout #room { height: 3; }
+
+.-tall #status { height: 3; padding: 0 1 1 1; }
+.-tall #viewport { width: 2fr; }
+.-tall #side { width: 1fr; margin-left: 1; }
+.-tall #radar { height: 2fr; }
+.-tall #room, .-tall #comms { height: 1fr; }
+.-tall #deck { height: 16; }
+.-tall.mode-blackout #viewport { width: 1fr; }
+.-tall.mode-blackout #side { width: 2fr; }
+.-tall.mode-blackout #radar { height: 2fr; }
+.-tall.mode-blackout #room { height: 1fr; }
+.-tall.mode-blackout #deck { height: 16; }
+
+.mode-monochrome Pane { border-top: solid #4A5A61; border-title-color: #C9D8DD; scrollbar-color: #4A5A61; scrollbar-background: #0B0F13; }
+.mode-blackout Pane { border-top: solid #9A5A1E; border-title-color: #FFB04F; scrollbar-color: #9A5A1E; scrollbar-background: #0B0604; }
+.mode-thermal Pane { border-top: solid #5B4FA8; border-title-color: #FF8A2B; scrollbar-color: #5B4FA8; scrollbar-background: #0E0A2C; }
+.mode-rf Pane { border-top: solid #1C6B45; border-title-color: #0FE082; scrollbar-color: #1C6B45; scrollbar-background: #03110A; }
+.mode-dashcam Pane { border-top: solid #5A6B4B; border-title-color: #C8D9B6; scrollbar-color: #5A6B4B; scrollbar-background: #0F120D; }
+.mode-monochrome Pane:focus { border-top: heavy #8FB4BF; }
+.mode-blackout Pane:focus { border-top: heavy #FF9A2E; }
+.mode-thermal Pane:focus { border-top: heavy #FF8A2B; }
+.mode-rf Pane:focus { border-top: heavy #0FE082; }
+.mode-dashcam Pane:focus { border-top: heavy #9DBA83; }
+HudScreen #notice { border: none; padding: 0 0 0 1; }
+
+/* --- Map ------------------------------------------------------------------------------------- */
+
+.line { color: #1F8A9A; }
+.locked { color: #FF4FB0; }
+.hazard { color: #FCEE0A; }
+.vent { color: #FF8A2B; }
+.node { color: #00F0FF; }
+.ghost { color: #4D6673; }
+.label { color: #C4EEF5; }
+.player { color: #090B12; background: #FCEE0A; text-style: bold; }
+.goal { color: #FCEE0A; text-style: bold; }
+.patrol { color: #090B12; background: #FF4FB0; text-style: bold; }
+.stamp { color: #0F120D; background: #C8D9B6; text-style: bold; }
+.bill { color: #FFFFFF; background: #A3122B; text-style: bold; }
+.static { color: #6E3A1A; }
+.static-dim { color: #40200F; }
+.static-text { color: #FF5A4A; background: #0B0604; text-style: bold; }
+
+.mode-monochrome {
+    .line { color: #55676F; } .locked { color: #C3D0D5; } .hazard { color: #C3D0D5; }
+    .node { color: #8FB4BF; } .ghost { color: #52636B; } .label { color: #76888F; }
+    .player { color: #0B0F13; background: #E6EFF2; } .goal { color: #FFFFFF; }
+    .patrol { color: #0B0F13; background: #B9CBD2; }
+}
+.mode-thermal {
+    .line { color: #6156BE; } .locked { color: #8F85D6; } .hazard { color: #8F85D6; }
+    .vent { color: #FFB45E; text-style: bold; }
+    .node { color: #6F64C4; } .ghost { color: #5F55AC; } .label { color: #6B61BE; }
+    .player { color: #0E0A2C; background: #FFB45E; } .goal { color: #CBC3F4; }
+    .patrol { color: #3A0D00; background: #FFF3E0; }
+}
+.mode-rf {
+    .node { color: #0FE082; } .ghost { color: #2C7450; } .label { color: #3F8661; }
+    .player { color: #03110A; background: #DBFFEB; } .goal { color: #DBFFEB; }
+    .patrol { color: #03110A; background: #E9FF6B; }
+}
+.mode-dashcam {
+    .line { color: #6C7E5B; } .locked { color: #C8D9B6; } .hazard { color: #C8D9B6; }
+    .node { color: #9DBA83; } .label { color: #A5B594; }
+    .player { color: #0F120D; background: #ECF3E2; } .goal { color: #ECF3E2; }
+    .patrol { color: #0F120D; background: #C8D9B6; }
+}
+
+/* --- Dialogs --------------------------------------------------------------------------------- */
+
+Dialog { align: center middle; background: #000000 60%; }
+#dialog, #debrief {
+    width: 72;
+    max-width: 100%;
+    height: auto;
+    max-height: 100%;
+    padding: 0 2;
+    background: #0D111C;
+    border: heavy #00F0FF;
+    border-title-color: #00F0FF;
+    border-title-style: bold;
+}
+.body {
+    height: auto;
+    max-height: 17;
+    margin-bottom: 1;
+    background: transparent;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #1F6A78;
+    scrollbar-background: #0D111C;
+}
+.-tall .body { max-height: 31; }
+.body > Static { height: auto; }
+.body .note { padding-left: 4; margin-bottom: 1; }
+
+Choice, Choice:hover, Choice.-active {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    border: none;
+    background: transparent;
+    color: #C4EEF5;
+    text-align: left;
+    content-align: left middle;
+    text-style: none;
+    tint: transparent;
+}
+Choice:focus { background: #00F0FF; color: #090B12; text-style: bold; background-tint: transparent; }
+Choice:disabled { color: #7F97A3; text-style: none; opacity: 1; text-opacity: 1; }
+
+.mode-monochrome #dialog { background: #12181D; border: heavy #8FB4BF; border-title-color: #C9D8DD; }
+.mode-blackout #dialog { background: #160C07; border: heavy #FF9A2E; border-title-color: #FFB04F; }
+.mode-thermal #dialog { background: #16113F; border: heavy #FF8A2B; border-title-color: #FF8A2B; }
+.mode-rf #dialog { background: #061C11; border: heavy #0FE082; border-title-color: #0FE082; }
+.mode-dashcam #dialog { background: #171C13; border: heavy #9DBA83; border-title-color: #C8D9B6; }
+.mode-monochrome Choice { color: #C3D0D5; }
+.mode-blackout Choice { color: #FFC878; }
+.mode-thermal Choice { color: #CBC3F4; }
+.mode-rf Choice { color: #93E6B8; }
+.mode-dashcam Choice { color: #B9C7A9; }
+.mode-monochrome Choice:focus { background: #8FB4BF; color: #0B0F13; }
+.mode-blackout Choice:focus { background: #FF9A2E; color: #0B0604; }
+.mode-thermal Choice:focus { background: #FF8A2B; color: #0E0A2C; }
+.mode-rf Choice:focus { background: #0FE082; color: #03110A; }
+.mode-dashcam Choice:focus { background: #9DBA83; color: #0F120D; }
+
+/* --- Title, debrief, resize ------------------------------------------------------------------ */
+
+TitleScreen, EndingScreen, ResizeScreen { align: center middle; }
+#title { width: 60; height: auto; }
+#title Static { width: 100%; height: auto; text-align: center; }
+#title #eye { color: #00F0FF; text-align: left; padding-left: 10; margin-bottom: 1; }
+#title #logo { color: #FCEE0A; text-style: bold; }
+#title #tagline { color: #7FA3B0; }
+#title #endings { margin: 1 0; }
+#title #note { color: #FF4FB0; margin-bottom: 1; }
+#title Choice { width: 24; margin-left: 18; }
+
+#ending { color: #FCEE0A; text-style: bold; }
+#outcome { color: #00F0FF; margin: 1 0; }
+.fact { height: auto; }
+.fact-name { width: 16; color: #7FA3B0; }
+.fact-value { width: 1fr; height: auto; }
+#debrief #endings { margin-top: 1; color: #FCEE0A; }
+
+ResizeScreen Static { width: auto; height: auto; text-align: center; }
