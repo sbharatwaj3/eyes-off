@@ -6,7 +6,7 @@ It is 02:30 in Sector 9. You have a sealed cylinder, 110₵ and until 04:00 to r
 
 ## Play
 
-You need [uv](https://docs.astral.sh/uv/). It fetches the right Python by itself.
+You need [uv](https://docs.astral.sh/uv/). It uses a Python 3.12 or newer that you already have, or downloads one.
 
 ```
 git clone https://github.com/sbharatwaj3/eyes-on-loan
@@ -24,6 +24,8 @@ The game needs no network once installed. Use a terminal of at least 80x24; 140x
 | `--reduced-motion` | No animated static (`M` toggles it in game) |
 | `--ledger-path PATH` | Use a different save file |
 | `--reset-ledger` | Erase run history and the saved run, after you type `yes` |
+
+**"An Application Control policy has blocked this file" (error 4551):** Windows Smart App Control rejects the unsigned Python that uv downloads. Install Python from [python.org](https://www.python.org/downloads/), delete the `.venv` folder, and run the game again.
 
 ## Controls
 
@@ -53,6 +55,10 @@ There are three routes, several ways to cross between them, and six endings. The
 ## Saves
 
 Run history and one saved run live in `~/.on_loan/ledger.db` (on Windows, `C:\Users\<you>\.on_loan\ledger.db`). `Q` saves and quits; Continue appears on the title screen. A file the game does not recognise is reported and never overwritten.
+
+## Tested on
+
+Windows 11 with Python 3.12 and 3.14: in the Claude desktop app's terminal panel, and driven key by key through a Windows console at 80x24 and 140x40. Windows Terminal, macOS and Linux have not been tried.
 
 ## Development
 

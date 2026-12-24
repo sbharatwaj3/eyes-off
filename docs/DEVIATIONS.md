@@ -21,3 +21,4 @@ Each of these was a deliberate choice. The original document is kept unchanged i
 12. **The interface never receives node ids**, only opaque exit ids and grid positions, so it cannot leak a hidden path even by accident.
 13. **Pickups, extraction and the black-market sale are comm options** tied to a location. The spec implied extra actions but listed no commands for them.
 14. **Some contract details changed before they were frozen:** command deserialization uses a discriminated union, run ids are stable strings so a run cannot be recorded twice, and `TurnOutcome` carries a sanitized view.
+15. **The project prefers an installed Python** over the one uv downloads, and does not pin 3.12. Windows Smart App Control blocks the downloaded one because it is unsigned. Any Python from 3.12 up works.

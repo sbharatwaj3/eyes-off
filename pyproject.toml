@@ -17,6 +17,10 @@ on-loan = "on_loan.app:main"
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
 
+[tool.uv]
+# Windows Smart App Control blocks the unsigned Python that uv downloads; an installed one is signed.
+python-preference = "system"
+
 [dependency-groups]
 dev = ["pytest", "pytest-asyncio", "ruff"]
 
