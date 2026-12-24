@@ -216,6 +216,7 @@ TitleScreen, EndingScreen, ResizeScreen { align: center middle; }
 #title Choice { width: 24; margin-left: 18; }
 
 #ending { color: #FCEE0A; text-style: bold; }
+#last-words { margin-bottom: 1; }
 #outcome { color: #00F0FF; margin: 1 0; }
 .fact { height: auto; }
 .fact-name { width: 16; color: #7FA3B0; }

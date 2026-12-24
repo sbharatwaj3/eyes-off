@@ -1017,3 +1017,28 @@ async def test_quitting_twice_after_a_failed_save_asks_once():
         await p.press("ctrl+q", "ctrl+q")
         await p.press("enter")
         assert isinstance(p.app.screen, HudScreen)
+
+
+@SIZES
+async def test_debrief_says_what_ended_the_run(size):
+    before = make_view()
+    caught = GameEvent(kind="intercept", turn=9, text="Intercept: Repo Enforcer.", urgent=True)
+    reply = CommMessage(turn=9, clock_str="03:01", sender="Tiko", text="Put it on the mat.")
+    after = make_view(events=(caught,), messages=(*before.messages, reply), summary=SUMMARY)
+    async with play(FakeSession(before, outcomes=[TurnOutcome(ok=True, view=after)]), size) as p:
+        await p.press("full_stop")
+        shown = flat(p.app)
+        assert "Intercept: Repo Enforcer." in shown and "Put it on the mat." in shown
+        assert "Four o'clock" not in shown
+
+
+async def test_comms_say_what_a_deal_costs_in_time():
+    async with play() as p:
+        await p.press("c")
+        assert "Each deal takes 2 minutes" in flat(p.app)
+
+
+async def test_renewing_behind_borrowed_hardware_warns_first():
+    async with play(FakeSession(make_view("thermal"))) as p:
+        await p.press("r")
+        assert "will not see it" in flat(p.app)

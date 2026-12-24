@@ -13,6 +13,7 @@ from textual.widget import Widget
 from textual.widgets import Button, Static
 
 from on_loan.contracts import (
+    COMM_MINUTES,
     CRACK_MINUTES,
     RENEW_MINUTES,
     RENEWAL_COST,
@@ -110,6 +111,11 @@ class RenewModal(Dialog):
                     "minute to clear. Paid renewals go on your record."
                 )
             )
+            if view.frame.active_mod is not HardwareMod.NONE:
+                body.append(
+                    Content.assemble(("NOTE ", ".warn"), "Borrowed hardware is wired in. You ")
+                    + Content("will not see it until you swap back to your own optics (H).")
+                )
             choices = [Choice(f"Pay {RENEWAL_COST}₵", True), Choice("Cancel")]
         else:
             body.append(Content.assemble(("REFUSED ", ".warn"), lease.renew_blocked_reason or ""))
@@ -133,7 +139,9 @@ class HardwareModal(Dialog):
 
 class CommModal(Dialog):
     def __init__(self, view: PlayerView) -> None:
-        body: list[Content | Widget] = []
+        body: list[Content | Widget] = [
+            Content(f"Each deal takes {COMM_MINUTES} minutes, and patrols move while you talk.")
+        ]
         for contact in view.contacts:
             body.append(Content.assemble((contact.name, ".accent"), f"  {contact.subtitle}"))
             for option in contact.options:
@@ -191,6 +199,7 @@ W A S D / arrows  north, west, south, east
 SPACE             listen: 1 minute, two hops and patrol headings
 .                 wait: 2 minutes
 R  renew sight    H  swap hardware     C  comms and favors
+C deals take 2 minutes each, even the free ones.
 P  parcel         SHIFT+P  crack the seal (also a button under P)
 M  less motion    Q  save and quit
 TAB, PGUP, PGDN   pick a pane and scroll it

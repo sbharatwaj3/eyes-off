@@ -151,6 +151,9 @@ class GameEngine:
         return TurnOutcome(ok=True, events=events, ending=after.ending, view=self.view())
 
     def save(self) -> None:
+        if self.snapshot.ending:  # recording failed earlier: a checkpoint would hide the finished run
+            self._record()
+            return
         self.ledger.save_checkpoint(self.snapshot)
 
     # --- rules ---

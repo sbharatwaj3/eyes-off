@@ -323,3 +323,19 @@ def test_view_never_leaks_node_ids(engine):
 
     walk(engine, UNDERBELLY)
     assert not re.search(r"\bN(0\d|1[0-4])\b", engine.view().model_dump_json())
+
+
+def test_quitting_after_a_failed_recording_still_records_the_run(engine, host, monkeypatch):
+    walk(engine, UNDERBELLY[:-1])
+    real = host.ledger.complete_run
+    monkeypatch.setattr(host.ledger, "complete_run", lambda summary: _fail())
+    with pytest.raises(GameHostError):
+        walk(engine, ["N14"])
+    monkeypatch.setattr(host.ledger, "complete_run", real)
+    engine.save()
+    title = host.title()
+    assert title.stats.total_runs == 1 and not title.has_checkpoint
+
+
+def _fail():
+    raise GameHostError("locked")

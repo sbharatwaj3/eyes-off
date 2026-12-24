@@ -420,3 +420,14 @@ def test_there_is_always_a_safe_window_to_stop_and_deal(node_id, turns):
         assert any(occupied.isdisjoint(range(t, t + turns + 1)) for t in range(SCHEDULE)), (
             f"{node_id} is never free for {turns + 1} turns at offsets {offsets}"
         )
+
+
+def test_what_the_senses_report_names_no_place_or_contact():
+    """Ambient sound, traces and cues are shown at every tier, after the lease has redacted names."""
+    names = {n.name.lower() for n in SIM.data.nodes} | {"kestrel", "marrow", "tiko", "sable"}
+    names |= {"kiosk", "concourse", "skybridge", "catwalk", "checkpoint", "culvert", "manifold", "outfall"}
+    for node in SIM.data.nodes:
+        sensed = [node.ambient_sound, node.thermal_signature, node.rf_signature]
+        sensed += [e.acoustic_cue for e in node.edges]
+        for text in filter(None, sensed):
+            assert not [n for n in names if n in text.lower()], text

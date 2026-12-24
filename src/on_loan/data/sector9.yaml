@@ -10,9 +10,9 @@ nodes:
     grid_x: 0
     grid_y: 3
     elevation: 0
-    ambient_sound: "Rain ticks on the kiosk awning. A ticket printer jams, clears, and jams again."
+    ambient_sound: "Rain ticks on a tin awning. A ticket printer jams, clears, and jams again."
     thermal_signature: "A warm printer head and your own breath on the glass."
-    rf_signature: "One kiosk terminal polling a server that stopped answering."
+    rf_signature: "One terminal polling a server that stopped answering."
     edges:
       - {exit_id: q7fa, to_node: N02, direction: E, travel_minutes: 4, acoustic_cue: "turnstiles clacking over a crowd's wet shuffle"}
 
@@ -41,12 +41,12 @@ nodes:
     elevation: 1
     contact_present: marrow
     pickup_mod: RF_SNIFFER
-    ambient_sound: "A badge reader chirps at nobody. Marrow's desk fan clicks against its cage."
+    ambient_sound: "A badge reader chirps at nobody. A desk fan clicks against its cage."
     thermal_signature: "One seated body in the control booth, coffee going cold beside it."
-    rf_signature: "Badge readers handshaking, and an unlisted transmitter in Marrow's drawer."
+    rf_signature: "Badge readers handshaking, and an unlisted transmitter in a desk drawer."
     edges:
       - {exit_id: c5yu, to_node: N02, direction: DOWN, travel_minutes: 5, acoustic_cue: "platform announcements and hundreds of shoes"}
-      - {exit_id: j1pb, to_node: N04, direction: E, travel_minutes: 5, requires_flag: skybridge_override, locked_reason: "Badge gate. The reader flashes red at your courier pass.", acoustic_cue: "wind singing through a steel catwalk grille"}
+      - {exit_id: j1pb, to_node: N04, direction: E, travel_minutes: 5, requires_flag: skybridge_override, locked_reason: "Badge gate. The reader flashes red at your courier pass.", acoustic_cue: "wind singing through a long steel grille"}
       - {exit_id: n6qs, to_node: N09, direction: W, travel_minutes: 4, acoustic_cue: "a rusted fire escape ticking, pigeons past it"}
 
   - id: N04
@@ -56,7 +56,7 @@ nodes:
     grid_x: 5
     grid_y: 2
     elevation: 1
-    ambient_sound: "The catwalk hums over forty floors of open air. Ad screens murmur far below."
+    ambient_sound: "Steel mesh hums over twenty floors of open air. Ad screens murmur far below."
     thermal_signature: "Cold steel all round, with two hot lamp housings on the rail."
     rf_signature: "Ad screens shouting firmware and a tripwire relay keeping its own time."
     edges:
@@ -87,8 +87,8 @@ nodes:
     elevation: -1
     contact_present: kestrel
     pickup_mod: THERMAL_STRIP
-    ambient_sound: "A radio plays old ballads over the hiss of an autoclave. Kestrel hums half a step flat."
-    thermal_signature: "Kestrel at the bench, a glowing autoclave, a tray of cooling steel."
+    ambient_sound: "A radio plays old ballads over the hiss of an autoclave. Someone hums half a step flat."
+    thermal_signature: "One body at the bench, a glowing autoclave, a tray of cooling steel."
     rf_signature: "A radio tuned low and an implant programmer with its shielding off."
     edges:
       - {exit_id: a4dn, to_node: N02, direction: N, travel_minutes: 6, acoustic_cue: "crowd murmur and a looping transit chime"}
@@ -134,7 +134,7 @@ nodes:
     elevation: 2
     contact_present: tiko
     pickup_mod: KID_DASHCAM
-    ambient_sound: "Pigeons shuffle and mutter in stacked crates. Tiko whistles two notes and waits for an answer."
+    ambient_sound: "Pigeons shuffle and mutter in stacked crates. Someone whistles two notes and waits for an answer."
     thermal_signature: "Dozens of small warm birds and one skinny kid."
     rf_signature: "Leg-band tags pinging and a scavenged camera streaming two turns late."
     edges:

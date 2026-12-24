@@ -140,9 +140,10 @@ class EndingScreen(Screen[None]):
     BINDINGS = [*MENU_KEYS, Binding("q,Q,escape", "title", show=False)]
     AUTO_FOCUS = "Choice"
 
-    def __init__(self, summary: RunSummary) -> None:
+    def __init__(self, summary: RunSummary, last_words: Sequence[Content] = ()) -> None:
         super().__init__()
         self.summary = summary
+        self.last_words = last_words  # what caught you, or the reply to the deal that ended the run
 
     def compose(self) -> ComposeResult:
         run = self.summary
@@ -161,6 +162,8 @@ class EndingScreen(Screen[None]):
             box.border_title = Content("RUN DEBRIEF")
             with VerticalScroll(classes="body", can_focus=False):
                 yield Static(Content(run.ending_title), id="ending")
+                if self.last_words:
+                    yield Static(lines(self.last_words), id="last-words")
                 yield Static(Content(run.epilogue))
                 yield Static(Content(run.outcome_line), id="outcome")
                 for name, value in facts:
@@ -271,9 +274,6 @@ class HudScreen(Screen[None]):
 
     def show_view(self) -> None:
         view, frame = self.view, self.view.frame
-        if view.summary:
-            self.app.switch_screen(EndingScreen(view.summary))
-            return
         # The enum says "dashcam_lag"; the theme class is mode-dashcam.
         wanted = {f"mode-{frame.viewport_mode.value.removesuffix('_lag')}", f"tier-{frame.optics_tier.value}"}
         stale = {c for c in self.classes if c.startswith(("mode-", "tier-"))}
@@ -322,15 +322,20 @@ class HudScreen(Screen[None]):
                 self._after_failed_record,
             )
             return None
+        # Compared with the last view, not taken from the outcome, so a retried ending has them too.
+        fresh = outcome.view.events[len(self.view.events) :]
         news = outcome.view.messages[len(self.view.messages) :]
         self.view = outcome.view
+        if self.view.summary:
+            caught = [Content.styled(e.text, ".warn") for e in fresh if e.kind == "intercept"]
+            self.app.switch_screen(EndingScreen(self.view.summary, caught + message_lines(news)))
+            return outcome
         self.show_view()
-        if not self.view.summary:
-            # The parcel dialog shows a reading itself.
-            events = () if isinstance(command, InspectParcelCommand) and outcome.ok else outcome.events
-            self.show_notice(events, "" if outcome.ok else outcome.error or "Not possible.")
-            if news:
-                self.app.push_screen(IncomingModal(news))
+        # The parcel dialog shows a reading itself.
+        events = () if isinstance(command, InspectParcelCommand) and outcome.ok else outcome.events
+        self.show_notice(events, "" if outcome.ok else outcome.error or "Not possible.")
+        if news:
+            self.app.push_screen(IncomingModal(news))
         return outcome
 
     def _ready(self) -> None:
@@ -373,7 +378,7 @@ class HudScreen(Screen[None]):
 
     def action_parcel(self) -> None:
         outcome = self.submit(InspectParcelCommand())
-        if outcome and outcome.ok:
+        if outcome and outcome.ok and not self.view.summary:
             reading = "\n".join(e.text for e in outcome.events if e.kind == "parcel")
             self.app.push_screen(ParcelModal(self.view, reading), lambda crack: crack and self.action_crack())
 
