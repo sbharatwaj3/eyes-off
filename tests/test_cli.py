@@ -1,9 +1,10 @@
 import sqlite3
+import stat
 
 import pytest
 
 from on_loan import app as cli
-from on_loan.contracts import CrackSealCommand, OpticsTier
+from on_loan.contracts import CrackSealCommand, GameHostError, OpticsTier
 
 
 @pytest.fixture
@@ -87,3 +88,15 @@ def test_checkpoint_keeps_a_broken_seal(tmp_path):
     engine.submit(CrackSealCommand())
     engine.save()
     assert not host.resume_session().view().seal_intact
+
+
+def test_a_read_only_ledger_fails_the_save_and_keeps_the_run(tmp_path):
+    path = tmp_path / "l.db"
+    engine = cli.LocalHost(path, seed=1).new_session()
+    path.chmod(stat.S_IREAD)
+    try:
+        with pytest.raises(GameHostError, match="l.db"):
+            engine.save()
+        assert engine.submit(CrackSealCommand()).ok
+    finally:
+        path.chmod(stat.S_IREAD | stat.S_IWRITE)

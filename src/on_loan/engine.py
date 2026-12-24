@@ -207,9 +207,10 @@ class GameEngine:
         if mod is s.active_mod:
             raise Rejected("Already wired in.")
         used = s.mods_used
-        if mod is not HardwareMod.NONE and mod.value not in used:
-            used = (*used, mod.value)
-        news = _event(s, "hardware", f"{HARDWARE[mod][0]} wired in.")
+        name = HARDWARE[mod][0]
+        if mod is not HardwareMod.NONE and name not in used:
+            used = (*used, name)
+        news = _event(s, "hardware", f"{name} wired in.")
         return _log(s.model_copy(update={"active_mod": mod, "mods_used": used}), news)
 
     def _apply_comm(self, s: EngineSnapshot, effect: CommEffect) -> EngineSnapshot:
