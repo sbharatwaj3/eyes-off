@@ -1,12 +1,14 @@
+import heapq
 import random
 import re
 from importlib import resources
+from itertools import pairwise, product
 
 import pytest
 import yaml
 from factories import HAZARDS, make_world_data
 
-from on_loan.contracts import HardwareMod, PatrolSnapshot
+from on_loan.contracts import WAIT_MINUTES, HardwareMod, PatrolSnapshot
 from on_loan.world import WorldLoadError, WorldSimulation, load_world, parse_world
 
 PACKAGED = resources.files("on_loan.data").joinpath("sector9.yaml")
@@ -268,3 +270,119 @@ def test_patrol_history_keeps_the_last_five_turns():
         state = SIM.advance(state, 2).state
     assert [h.turn for h in state.patrol_history] == [3, 4, 5, 6, 7]
     assert state.patrol_history[-1].positions == (("p0", "N10"),)
+
+
+# --- solvability ------------------------------------------------------------
+
+SCHEDULE = 12  # lcm of the patrol loops (6, 4, 12) and hazard periods (3, 4, 3)
+
+# name: (nodes in order, flags, equipped mod, the route's own hazard, straight-line minutes)
+ROUTES = {
+    "skybridge": ("01 02 03 04 05 13 14", {"skybridge_override"}, HardwareMod.NONE, "trip_laser", 26),
+    "underbelly": ("01 02 06 07 08 12 14", set(), HardwareMod.NONE, "steam_purge", 46),
+    "vent": ("01 02 06 07 12 14", set(), HardwareMod.THERMAL_STRIP, None, 32),
+    "rooftop": ("01 02 09 10 11 13 14", {"rooftop_hatch_code"}, HardwareMod.NONE, "drone_sweep", 34),
+}
+
+
+def open_edges(route):
+    """node id -> the edges the real simulation lets this kit take, restricted to the route."""
+    path, flags, mod, _, _ = ROUTES[route]
+    ids = [f"N{n}" for n in path.split()]
+    table = {}
+    for node_id in ids:
+        state = state_at(node_id, unlocked_flags=frozenset(flags))
+        checks = (SIM.check_move(state, e.exit_id, mod) for e in state.current_node.edges)
+        table[node_id] = [c.edge for c in checks if c.edge and c.edge.to_node in ids]
+    return table
+
+
+def occupancy(offsets):
+    """Nodes held by a patrol after turn t, for t modulo the schedule."""
+    return [
+        {p.waypoints[(o + t) % len(p.waypoints)] for p, o in zip(SIM.data.patrols, offsets, strict=True)}
+        for t in range(SCHEDULE)
+    ]
+
+
+def fastest_clean_path(table, held, hazards):
+    """Dijkstra over (node, turn % SCHEDULE). Returns (minutes, [edge or None for a wait])."""
+    queue = [(0, 0, 0, "N01", [])]
+    seen = set()
+    order = 0  # tie-break so the heap never compares edges
+    while queue:
+        minutes, _, turn, node_id, path = heapq.heappop(queue)
+        if node_id == "N14":
+            return minutes, path
+        if (node_id, turn % SCHEDULE) in seen:
+            continue
+        seen.add((node_id, turn % SCHEDULE))
+        after = turn + 1
+        for edge in (None, *table[node_id]):
+            target = edge.to_node if edge else node_id
+            if target in held[after % SCHEDULE]:
+                continue
+            if edge and edge.hazard_tag and hazards[edge.hazard_tag].is_live(after):
+                continue
+            order += 1
+            cost = minutes + (edge.travel_minutes if edge else WAIT_MINUTES)
+            heapq.heappush(queue, (cost, order, after, target, [*path, edge]))
+    return None
+
+
+@pytest.mark.parametrize("route", ROUTES)
+def test_straight_line_minutes(route):
+    path, *_, minutes = ROUTES[route]
+    ids = [f"N{n}" for n in path.split()]
+    assert sum(real_edge(a, b).travel_minutes for a, b in pairwise(ids)) == minutes
+
+
+@pytest.mark.parametrize("route", ROUTES)
+def test_every_seed_variation_has_a_clean_run(route):
+    table, tag = open_edges(route), ROUTES[route][3]
+    base = {h.tag: h for h in SIM.data.hazards}
+    variants = [base]
+    if tag:
+        variants = [
+            base
+            | {
+                tag: base[tag].model_copy(
+                    update={
+                        "live_phases": tuple(
+                            sorted((p + shift) % base[tag].period for p in base[tag].live_phases)
+                        )
+                    }
+                )
+            }
+            for shift in range(base[tag].period)
+        ]
+    limit = 60 if route == "underbelly" else 89
+    for offsets in product(*(range(len(p.waypoints)) for p in SIM.data.patrols)):
+        held = occupancy(offsets)
+        for hazards in variants:
+            found = fastest_clean_path(table, held, hazards)
+            assert found and found[0] <= limit, (offsets, hazards.get(tag), found and found[0])
+
+
+@pytest.mark.parametrize("route", ROUTES)
+def test_found_paths_replay_cleanly_in_the_real_simulation(route):
+    _, flags, mod, _, straight = ROUTES[route]
+    table = open_edges(route)
+    delayed = False
+    for seed in range(25):
+        state = SIM.initial_state(seed).model_copy(update={"unlocked_flags": frozenset(flags)})
+        held = occupancy([p.waypoint_index for p in state.patrols])
+        minutes, path = fastest_clean_path(table, held, {h.tag: h for h in state.hazards})
+        delayed |= minutes > straight
+        for edge in path:
+            if edge:
+                edge = SIM.check_move(state, edge.exit_id, mod).edge
+                step = SIM.advance(state, edge.travel_minutes, edge)
+                assert step.moved
+            else:
+                step = SIM.advance(state, WAIT_MINUTES)
+            assert not step.intercepted
+            state = step.state
+        assert (state.current_node_id, state.intercept_strikes, state.elapsed_minutes) == ("N14", 0, minutes)
+    # guards against a search that ignores patrols and hazards altogether
+    assert delayed
