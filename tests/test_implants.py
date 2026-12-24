@@ -243,7 +243,7 @@ def test_dashcam_lags_exactly_two_turns_and_warms_up():
             assert (frame.status_watermark, marked) == (FEED_WARMUP, {})
         else:
             assert frame.status_watermark == FEED_DELAY
-            assert marked == {keys[route[turn - 2]]: "LAG:-2T", keys["N10"]: "LAG:-2T+LAG:-2T"}
+            assert marked == {keys[route[turn - 2]]: "LAG:-2T", keys["N10"]: "LAG:-2T"}
 
 
 def test_shared_node_joins_markers_with_first_heading():
@@ -415,3 +415,18 @@ def test_occlusions_are_deterministic_disjoint_and_spare_the_player():
 
 def _overlap(a, b):
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def test_two_identical_blips_on_one_node_read_as_one():
+    waypoints = {"waypoints": ("N03",)}
+    patrols = tuple(p.model_copy(update=waypoints) for p in make_world().patrols if p.thermal_warm)
+    frame = perceive(
+        make_world(current_node_id="N02", patrols=patrols), LeaseState(), HardwareMod.THERMAL_STRIP, "x"
+    )
+    assert [n.patrol_marker for n in frame.nodes if n.patrol_marker] == ["HEAT"]
+
+
+def test_thermal_map_does_not_show_locks_or_hazards():
+    for here in ("N03", "N08"):
+        frame = perceive(make_world(current_node_id=here), LeaseState(), HardwareMod.THERMAL_STRIP, "x")
+        assert {link.kind for link in frame.links} <= {"open", "vent"}

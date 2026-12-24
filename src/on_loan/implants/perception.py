@@ -126,7 +126,7 @@ def _patrol_markers(
     for node_id, marker, heading in found:
         if node_id in markers:
             first, heading = markers[node_id]
-            marker = f"{first}+{marker}"
+            marker = first if marker in first.split("+") else f"{first}+{marker}"
         markers[node_id] = (marker, heading)
     return markers
 
@@ -269,7 +269,7 @@ def perceive(
             drawn.add(pair)
             if vent:
                 kind = "vent"
-            elif throttled:
+            elif throttled or machine:
                 kind = "open"
             elif not _gate_open(world, edge, mod):
                 kind = "locked"
