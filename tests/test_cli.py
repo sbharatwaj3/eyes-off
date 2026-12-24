@@ -77,7 +77,8 @@ def test_a_file_that_is_not_a_ledger_is_reported_and_untouched(tmp_path, launche
     path.write_text("my diary, not a database " * 50)
     before = path.read_bytes()
     assert cli.main(["--ledger-path", str(path)]) == 1
-    assert "notes.txt" in capsys.readouterr().err
+    said = capsys.readouterr().err
+    assert "notes.txt" in said and "--ledger-path" in said
     assert path.read_bytes() == before
     assert not launched
 
@@ -100,3 +101,15 @@ def test_a_read_only_ledger_fails_the_save_and_keeps_the_run(tmp_path):
         assert engine.submit(CrackSealCommand()).ok
     finally:
         path.chmod(stat.S_IREAD | stat.S_IWRITE)
+
+
+def test_ctrl_c_at_the_reset_prompt_changes_nothing(tmp_path, monkeypatch):
+    path = tmp_path / "ledger.db"
+    host = saved_ledger(path)
+
+    def interrupted(prompt):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr("builtins.input", interrupted)
+    assert cli.main(["--reset-ledger", "--ledger-path", str(path)]) == 1
+    assert host.title().has_checkpoint

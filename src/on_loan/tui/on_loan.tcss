@@ -50,8 +50,7 @@ Screen { background: #090B12; color: #C4EEF5; }
 #viewport { width: 48; height: 1fr; text-wrap: nowrap; }
 #side { width: 1fr; }
 #radar { height: 6; }
-#room { height: 4; }
-#comms { height: 1fr; }
+#room, #comms { height: 1fr; }
 #deck { height: 7; }
 #exits { height: auto; max-height: 100%; }
 #notice { height: 1fr; border: none; }
@@ -74,20 +73,15 @@ Pane > Static { height: auto; }
 
 /* The dead picture shrinks and the ears take the room. */
 .mode-blackout #viewport { width: 21; }
-.mode-blackout #radar { height: 6; }
 .mode-blackout #deck { height: 9; }
-.mode-blackout #room { height: 3; }
 
 .-tall #status { height: 3; padding: 0 1 1 1; }
 .-tall #viewport { width: 2fr; }
 .-tall #side { width: 1fr; margin-left: 1; }
 .-tall #radar { height: 2fr; }
-.-tall #room, .-tall #comms { height: 1fr; }
 .-tall #deck { height: 16; }
 .-tall.mode-blackout #viewport { width: 1fr; }
 .-tall.mode-blackout #side { width: 2fr; }
-.-tall.mode-blackout #radar { height: 2fr; }
-.-tall.mode-blackout #room { height: 1fr; }
 .-tall.mode-blackout #deck { height: 16; }
 
 .mode-monochrome Pane { border-top: solid #4A5A61; border-title-color: #C9D8DD; scrollbar-color: #4A5A61; scrollbar-background: #0B0F13; }
@@ -161,14 +155,13 @@ Dialog { align: center middle; background: #000000 60%; }
 }
 .body {
     height: auto;
-    max-height: 17;
+    max-height: 75vh;
     margin-bottom: 1;
     background: transparent;
     scrollbar-size-vertical: 1;
     scrollbar-color: #1F6A78;
     scrollbar-background: #0D111C;
 }
-.-tall .body { max-height: 31; }
 .body > Static { height: auto; }
 .body .note { padding-left: 4; margin-bottom: 1; }
 

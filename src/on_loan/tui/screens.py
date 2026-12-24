@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
+from contextlib import suppress
+from time import monotonic
 
 from textual import events
 from textual.app import App, ComposeResult
@@ -45,6 +47,7 @@ from .modals import (
     ParcelModal,
     RenewModal,
     SaveFailedModal,
+    just_arrived,
 )
 from .radar import (
     INK,
@@ -116,6 +119,8 @@ class TitleScreen(Screen[None]):
             yield Static(Content(EYE), id="eye")
             yield Static(Content("Y O U R   E Y E S   A R E   O N   L O A N"), id="logo")
             yield Static(Content("VEYLAN OPTICS OS v4.2 // SECTOR 9 // DROP CUTOFF: 04:00"), id="tagline")
+            if best := self.info.stats.best_ghost_minutes:
+                endings += f"\nBest Ghost Courier run: {best} minutes"
             yield Static(Content(endings), id="endings")
             if self.info.checkpoint_note:
                 yield Static(Content(self.info.checkpoint_note), id="note")
@@ -132,7 +137,7 @@ class TitleScreen(Screen[None]):
         elif event.button.result == "resume":
             self.app.open_run(self.app.host.resume_session)
         else:
-            self.app.new_run(self.info.has_checkpoint)
+            self.app.new_run(self.info)
 
 
 class EndingScreen(Screen[None]):
@@ -143,6 +148,7 @@ class EndingScreen(Screen[None]):
     def __init__(self, summary: RunSummary, last_words: Sequence[Content] = ()) -> None:
         super().__init__()
         self.summary = summary
+        self.arrived = monotonic()
         self.last_words = last_words  # what caught you, or the reply to the deal that ended the run
 
     def compose(self) -> ComposeResult:
@@ -178,10 +184,10 @@ class EndingScreen(Screen[None]):
         self.set_class(self.app.size.height >= TALL, "-tall")
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
-        if self.app.screen is not self:
-            return  # a second Enter, after the first already moved on
+        if self.app.screen is not self or just_arrived(self.arrived):
+            return  # a second Enter, after the first already moved on, or before anyone could read this
         if event.button.result == "new":
-            self.app.new_run(self.info.has_checkpoint)
+            self.app.new_run(self.info)
         else:
             self.action_title()
 
@@ -269,6 +275,7 @@ class HudScreen(Screen[None]):
 
     def on_resize(self) -> None:
         self.query_one(StatusStrip).show(self.view)
+        self.query_one(ExitBar).refresh(layout=True)  # its rows depend on the height of the terminal
 
     # --- drawing
 
@@ -330,6 +337,8 @@ class HudScreen(Screen[None]):
             caught = [Content.styled(e.text, ".warn") for e in fresh if e.kind == "intercept"]
             self.app.switch_screen(EndingScreen(self.view.summary, caught + message_lines(news)))
             return outcome
+        with suppress(GameHostError):  # a closed window loses nothing; Q reports a save that cannot be made
+            self.session.save()
         self.show_view()
         # The parcel dialog shows a reading itself.
         events = () if isinstance(command, InspectParcelCommand) and outcome.ok else outcome.events
@@ -429,20 +438,22 @@ class OnLoanApp(App[None]):
     def _fit_terminal(self, size: Size) -> None:
         for screen in self.screen_stack:
             screen.set_class(size.height >= TALL, "-tall")
+            for body in screen.query(".body"):  # sized in vh, which still means the old size here
+                body.call_after_refresh(body.refresh, layout=True)
         if too_small(size) and not any(isinstance(s, ResizeScreen) for s in self.screen_stack):
             self.push_screen(ResizeScreen())
 
     def watch_reduced_motion(self, reduced: bool) -> None:
         self.animation_level = "none" if reduced else "full"
 
-    def new_run(self, has_checkpoint: bool) -> None:
-        if not has_checkpoint:
+    def new_run(self, info: TitleInfo) -> None:
+        if not (info.has_checkpoint or info.checkpoint_note):
             self.open_run(self.host.new_session)
             return
         self.push_screen(
             Dialog(
                 "REPLACE SAVED RUN",
-                [Content("A saved run is waiting. Saving the new one will replace it.")],
+                [Content("There is a saved run. The new one will take its place.")],
                 Choice("Keep the saved run"),
                 Choice("Start over", True),
             ),

@@ -201,7 +201,7 @@ def test_matrix(tier, mod):
     assert frame.current_room_title == title
     assert frame.current_room_description == "Room."
     assert bool(frame.occlusions) == (row == T1)
-    assert (frame.lease_warning is None) == (tier == T3)
+    assert (frame.lease_warning is None) == (tier == T3 or mod != NONE)  # it describes your own eyes
     assert frame.status_watermark == {DASH: FEED_DELAY, T1: None}.get(row)
     assert frame.audio_cues == atrium(T3, NONE).audio_cues
 

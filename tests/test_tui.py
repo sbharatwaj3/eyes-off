@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 
 import pytest
 from factories import LINKS, NODES
+from textual.content import Content
 
 from on_loan.contracts import (
     BILLING_BANNER,
@@ -43,7 +44,7 @@ from on_loan.contracts import (
     ViewportMode,
     WaitCommand,
 )
-from on_loan.tui import OnLoanApp
+from on_loan.tui import OnLoanApp, modals
 from on_loan.tui.modals import (
     CommModal,
     CrackSealModal,
@@ -792,6 +793,9 @@ async def test_title_offers_continue_only_with_a_checkpoint(size):
         assert "Old save [v0] cannot be resumed." in text(p.app)
         assert all(b.region in p.app.screen.region for b in p.app.screen.query("Button"))
         await p.press("enter")
+        assert p.host.calls == []  # another version of the game may still want that save
+        await p.press("down")
+        await p.press("enter")
         assert p.host.calls == ["new"] and isinstance(p.app.screen, HudScreen)
 
 
@@ -1042,3 +1046,90 @@ async def test_renewing_behind_borrowed_hardware_warns_first():
     async with play(FakeSession(make_view("thermal"))) as p:
         await p.press("r")
         assert "will not see it" in flat(p.app)
+
+
+async def test_every_action_is_saved_and_a_failing_save_does_not_interrupt():
+    session = FakeSession(make_view())
+    async with play(session) as p:
+        await p.press("full_stop")
+        assert session.saves == 1
+        session.save_error = "Disk is full."
+        await p.press("full_stop")
+        assert session.saves == 2 and isinstance(p.app.screen, HudScreen)
+
+
+async def test_a_finished_run_is_not_saved_over():
+    async with play(FakeSession(make_view(), outcomes=[ended()])) as p:
+        await p.press("d")
+        assert p.session.saves == 0
+
+
+@pytest.mark.parametrize("over", [False, True])
+async def test_a_double_enter_on_a_deal_does_not_skip_the_answer(over, monkeypatch):
+    monkeypatch.setattr(modals, "READING_SECONDS", 0.5)
+    before = make_view()
+    reply = CommMessage(turn=5, clock_str="02:41", sender="Marrow", text="Thirty, received.")
+    after = make_view(messages=(*before.messages, reply), summary=SUMMARY if over else None)
+    async with play(FakeSession(before, outcomes=[TurnOutcome(ok=True, view=after)])) as p:
+        await p.press("c")
+        await p.press("enter", "enter")
+        assert "Thirty, received." in flat(p.app)
+        await p.pilot.pause(0.6)
+        await p.press("enter")
+        assert "Thirty, received." not in flat(p.app, "#dialog" if p.app.screen.query("#dialog") else None)
+
+
+@SIZES
+async def test_comms_open_at_the_top(size):
+    async with play(FakeSession(make_view(contacts=CONTACTS * 4)), size) as p:
+        await p.press("c")
+        shown = flat(p.app)
+        assert "Each deal takes" in shown and "Night-shift transit control" in shown
+        assert ">> Buy a skybridge override" in shown
+
+
+async def test_a_choice_far_down_is_still_in_view_when_a_dialog_opens():
+    async with play() as p:
+        body = [Content("line\n" * 40), modals.Choice("Deep", 1)]
+        p.app.push_screen(modals.Dialog("LONG", body, modals.Choice("Close")))
+        await p.pilot.pause(0.1)
+        assert ">> Deep" in text(p.app)
+
+
+async def test_exits_follow_a_change_of_height_alone():
+    view = make_view(frame=make_frame(exits=make_exits(directions=("E",))))
+    async with play(FakeSession(view), (80, 40)) as p:
+        await p.pilot.resize_terminal(*SMALL)
+        await p.pilot.pause(0.1)
+        resized = rows(p.app)
+    async with play(FakeSession(view)) as p:
+        assert resized == rows(p.app)
+
+
+@pytest.mark.parametrize(("old", "new"), [(LARGE, SMALL), (SMALL, LARGE)])
+async def test_an_open_dialog_follows_the_size_of_the_window(old, new):
+    async with play(size=old) as p:
+        await p.press("question_mark")
+        await p.pilot.resize_terminal(*new)
+        await p.pilot.pause(0.1)
+        resized = rows(p.app)
+    async with play(size=new) as p:
+        await p.press("question_mark")
+        assert resized == rows(p.app)
+
+
+async def test_debrief_fits_a_default_windows_terminal():
+    long = SUMMARY.model_copy(update={"epilogue": SUMMARY.epilogue * 5})
+    over = TurnOutcome(ok=True, view=make_view(summary=long))
+    async with play(FakeSession(make_view(), outcomes=[over]), (120, 30)) as p:
+        await p.press("d")
+        assert "2/6 Endings Discovered" in flat(p.app) and "GHOST COURIER" in flat(p.app)
+
+
+async def test_title_shows_the_best_ghost_run():
+    host = FakeHost()
+    async with play(host=host) as p:
+        assert "Best Ghost Courier" not in flat(p.app)
+    host.info = host.info.model_copy(update={"stats": LedgerStats(best_ghost_minutes=52)})
+    async with play(host=host) as p:
+        assert "Best Ghost Courier run: 52 minutes" in flat(p.app)

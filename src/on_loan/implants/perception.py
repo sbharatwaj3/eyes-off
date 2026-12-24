@@ -336,5 +336,5 @@ def perceive(
         occlusions=_occlusions(world) if throttled and tier == OpticsTier.DELINQUENT else (),
         audio_cues=tuple(_audio(world, mod, reach)),
         listening=world.listening,
-        lease_warning=_WARNINGS.get(tier),
+        lease_warning=_WARNINGS.get(tier) if mod == HardwareMod.NONE else None,
     )

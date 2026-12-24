@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from time import monotonic
 
 from textual.app import ComposeResult
 from textual.binding import Binding
@@ -27,6 +28,8 @@ from on_loan.contracts import (
 
 from .radar import INK, TALL, lines, message_lines
 
+READING_SECONDS = 0.5  # a key meant for the last screen must not dismiss news unread
+
 # Priority, or a dialog's scrolling body takes the arrows and its choices cannot be reached.
 MENU_KEYS = [
     Binding("up,left", "app.focus_previous", show=False, priority=True),
@@ -34,6 +37,10 @@ MENU_KEYS = [
     Binding("pageup", "app.page(-1)", show=False, priority=True),
     Binding("pagedown", "app.page(1)", show=False, priority=True),
 ]
+
+
+def just_arrived(since: float) -> bool:
+    return monotonic() - since < READING_SECONDS
 
 
 class Choice(Button):
@@ -69,6 +76,13 @@ class Dialog(ModalScreen[object]):
         self.set_class(self.app.size.height >= TALL, "-tall")
         # Seen through the same eyes as the screen underneath.
         self.add_class(*(c for c in self.app.screen_stack[-2].classes if c.startswith("mode-")))
+        self.call_after_refresh(self._show_top)
+
+    def _show_top(self) -> None:
+        """Focus scrolls to the first open choice; go back up as far as that choice stays in view."""
+        self.query_one(".body").scroll_home(animate=False)
+        if self.focused:
+            self.focused.scroll_visible(animate=False)
 
     def finish(self, result: object) -> None:
         # A second key press can arrive after this dialog is off the stack. It must not count, and
@@ -88,6 +102,11 @@ class IncomingModal(Dialog):
 
     def __init__(self, messages: Sequence[CommMessage]) -> None:
         super().__init__("INCOMING", [Content("\n\n").join(message_lines(messages))], Choice("Close"))
+        self.arrived = monotonic()
+
+    def finish(self, result: object) -> None:
+        if not just_arrived(self.arrived):
+            super().finish(result)
 
 
 class SaveFailedModal(Dialog):

@@ -66,7 +66,7 @@ def _reset(path: Path) -> int:
     print(f"This erases all run history and the saved run in:\n  {path}")
     try:
         answer = input("Type yes to continue: ")
-    except EOFError:
+    except (EOFError, KeyboardInterrupt):
         answer = ""
     if answer.strip().lower() != "yes":
         print("Nothing was changed.")
@@ -85,6 +85,7 @@ def main(argv: list[str] | None = None) -> int:
         host = LocalHost(path, seed=args.seed, start_blind=args.start_blind)
     except GameHostError as problem:
         print(f"on-loan: {problem}", file=sys.stderr)
+        print("Move that file away, or choose another with --ledger-path.", file=sys.stderr)
         return 1
     app = OnLoanApp(host, reduced_motion=args.reduced_motion)
     app.run()

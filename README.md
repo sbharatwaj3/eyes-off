@@ -54,11 +54,11 @@ There are three routes, several ways to cross between them, and six endings. The
 
 ## Saves
 
-Run history and one saved run live in `~/.on_loan/ledger.db` (on Windows, `C:\Users\<you>\.on_loan\ledger.db`). `Q` saves and quits; Continue appears on the title screen. A file the game does not recognise is reported and never overwritten.
+Run history and one saved run live in `~/.on_loan/ledger.db` (on Windows, `C:\Users\<you>\.on_loan\ledger.db`). The game saves after every action, so closing the window loses nothing; `Q` saves and quits. Continue appears on the title screen, and starting a new run asks before it replaces a saved one. A file the game does not recognise is reported and never overwritten.
 
 ## Tested on
 
-Windows 11 with Python 3.12 and 3.14: in the Claude desktop app's terminal panel, and driven key by key through a Windows console at 80x24 and 140x40. Windows Terminal, macOS and Linux have not been tried.
+Windows 11 with Python 3.12 and 3.14: in the Claude desktop app's terminal panel, and driven key by key through a Windows console at 80x24, 120x30 and 140x40. Windows Terminal, macOS and Linux have not been tried.
 
 ## Development
 
