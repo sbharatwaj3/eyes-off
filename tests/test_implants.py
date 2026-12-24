@@ -188,7 +188,7 @@ def test_matrix(tier, mod):
         assert node.is_destination == (name == "PIER 9")
     assert {k: n.patrol_marker for k, n in nodes.items() if n.patrol_marker} == markers
     headings = {k: n.patrol_heading for k, n in nodes.items() if n.patrol_heading}
-    assert headings == ({"GATE": "E", "SCAFF": "E", "OVRPAS": "HOLD"} if row == T3 else {})
+    assert headings == ({"GATE": "E", "SCAFF": "HOLD", "OVRPAS": "HOLD"} if row == T3 else {})
     assert len(frame.links) == links
     east, west = frame.exits
     assert (east.slot, east.direction, west.slot, west.direction) == (1, "E", 2, "W")

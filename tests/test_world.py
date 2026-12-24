@@ -402,3 +402,21 @@ def test_event_text_names_no_place():
     for step in (move, moving, stationary):
         (event,) = step.events
         assert not [n.name for n in SIM.data.nodes if n.name in event.text]
+
+
+@pytest.mark.parametrize(
+    ("node_id", "turns"), [("N03", 2), ("N05", 1), ("N06", 2), ("N09", 2), ("N10", 1), ("N11", 1)]
+)
+def test_there_is_always_a_safe_window_to_stop_and_deal(node_id, turns):
+    """Arrive, then stand still for `turns` timed actions, whatever the patrol offsets."""
+    patrols = SIM.data.patrols
+    for offsets in product(*(range(len(p.waypoints)) for p in patrols)):
+        occupied = {
+            t
+            for t in range(2 * SCHEDULE)
+            for p, offset in zip(patrols, offsets, strict=True)
+            if p.waypoints[(t + offset) % len(p.waypoints)] == node_id
+        }
+        assert any(occupied.isdisjoint(range(t, t + turns + 1)) for t in range(SCHEDULE)), (
+            f"{node_id} is never free for {turns + 1} turns at offsets {offsets}"
+        )

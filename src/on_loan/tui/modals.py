@@ -23,11 +23,12 @@ from on_loan.contracts import (
 
 from .radar import INK, TALL, lines, message_lines
 
+# Priority, or a dialog's scrolling body takes the arrows and its choices cannot be reached.
 MENU_KEYS = [
-    Binding("up,left", "app.focus_previous", show=False),
-    Binding("down,right", "app.focus_next", show=False),
-    Binding("pageup", "app.page(-1)", show=False),
-    Binding("pagedown", "app.page(1)", show=False),
+    Binding("up,left", "app.focus_previous", show=False, priority=True),
+    Binding("down,right", "app.focus_next", show=False, priority=True),
+    Binding("pageup", "app.page(-1)", show=False, priority=True),
+    Binding("pagedown", "app.page(1)", show=False, priority=True),
 ]
 
 

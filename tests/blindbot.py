@@ -18,6 +18,7 @@ class BlindBot:
         self.heading: str | None = None
         self.moves = 0
         self.strikes = 0
+        self.heard = False
 
     def decide(self, view: PlayerView) -> str:
         moves = sum(e.kind == "move" for e in view.events)
@@ -33,6 +34,12 @@ class BlindBot:
         cues = view.frame.audio_cues
         patrols = [c for c in cues if c.kind == "patrol"]
         near = [c for c in patrols if c.distance_hops <= 1]
+        if self.moves == 0 and self.way:
+            # Nothing patrols the kiosk. Directions in hand, wait until the jingling Enforcer has gone by.
+            jingling = any("keys" in c.text for c in patrols)
+            self.heard |= jingling
+            if jingling or not self.heard:
+                return "listen"
         if not view.frame.listening and (near or self.way):
             return "listen"
         coming = any("coming to you" in c.text for c in patrols)

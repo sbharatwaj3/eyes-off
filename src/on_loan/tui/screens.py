@@ -435,7 +435,7 @@ class OnLoanApp(App[None]):
         self.push_screen(
             Dialog(
                 "REPLACE SAVED RUN",
-                [Content("A saved run is waiting. Starting over replaces it.")],
+                [Content("A saved run is waiting. Saving the new one will replace it.")],
                 Choice("Keep the saved run"),
                 Choice("Start over", True),
             ),

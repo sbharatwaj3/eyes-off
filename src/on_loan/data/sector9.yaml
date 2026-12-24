@@ -238,7 +238,7 @@ hazards:
     period: 3
     live_phases: [0]
     audible: true
-    cue_live: "Valves shrieking. The next crossing gets scalded."
+    cue_live: "Valves screaming. The next crossing gets scalded."
     cue_clear: "Valves ticking over. A quiet window comes next."
 
 patrols:
@@ -251,7 +251,7 @@ patrols:
   - id: drone
     name: Sweep Drone
     kind: drone
-    waypoints: [N10, N11, N13, N11]
+    waypoints: [N10, N10, N11, N11, N13, N11]
     thermal_warm: false
     acoustic_signature: "rotor whine"
   - id: repo

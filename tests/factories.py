@@ -108,7 +108,7 @@ PATROLS = (
         id="drone",
         name="Sweep Drone",
         kind="drone",
-        waypoints=("N10", "N11", "N13", "N11"),
+        waypoints=("N10", "N10", "N11", "N11", "N13", "N11"),
         thermal_warm=False,
         acoustic_signature="rotor whine",
     ),
