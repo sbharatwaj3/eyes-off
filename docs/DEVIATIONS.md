@@ -1,0 +1,21 @@
+# Where the game departs from the spec
+
+Each of these was a deliberate choice. The original document is kept unchanged in `docs/superpowers/specs/`.
+
+## Changes you will notice while playing
+
+1. **Every night is different.** The spec used the seed only for ambient detail. Here it also sets where each patrol starts and when each hazard fires. Without that, one memorised key sequence would win every run. The tests check every patrol and hazard combination: each route can always be cleared without a strike.
+2. **A steam hazard in the Underbelly.** As specified, the blind route had almost nothing to listen for. A steam purge on the way out of the manifold now runs on a rhythm you can hear.
+3. **Renewals are refused when they would do nothing.** You cannot pay 40₵ before the lease bounces or after the VexCorp deal. A stray `R` would otherwise have cost you the Ghost Courier ending for no benefit.
+4. **Listening to the parcel is worth something.** The spec mentions trading Kestrel a "parcel clue". Inspecting the parcel with the thermal strip, the RF sniffer, or right after Active Listen earns one clue trade, so attention can replace a favor.
+5. **Thermal vision shows no locks or hazards on the map.** The spec left this open; a heat sensor should not be able to read a keypad.
+6. **Payouts.** The spec asked for rewards without amounts: Ghost Courier 600₵, Indentured Eyes 350₵, Black Market Fence 900₵, the others nothing.
+
+## Changes under the hood
+
+7. **`engine.py` is its own module.** The spec put the engine, the app and the CLI in one `app.py`.
+8. **Patrol history travels inside the world state**, keyed by turn, instead of being passed to `perceive()` separately. The two cannot get out of step.
+9. **The frame carries map links.** A map cannot be drawn from a list of nodes alone.
+10. **The interface never receives node ids**, only opaque exit ids and grid positions, so it cannot leak a hidden path even by accident.
+11. **Pickups, extraction and the black-market sale are comm options** tied to a location. The spec implied extra actions but listed no commands for them.
+12. **Some contract details changed before they were frozen:** command deserialization uses a discriminated union, run ids are stable strings so a run cannot be recorded twice, and `TurnOutcome` carries a sanitized view.
