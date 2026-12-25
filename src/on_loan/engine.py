@@ -1,311 +1,326 @@
-"""Owns the run. Every state change happens in `GameEngine.submit`."""
+"""One run. Every change happens in `Game.act`, and a save is nothing but the list of actions."""
 
 from __future__ import annotations
 
+import random
+from dataclasses import replace
 from uuid import uuid4
 
+from on_loan import world as city
 from on_loan.contracts import (
-    COMM_MINUTES,
-    CRACK_MINUTES,
-    LISTEN_MINUTES,
-    RENEW_MINUTES,
-    RENEWAL_COST,
-    SWAP_MINUTES,
-    WAIT_MINUTES,
-    ActiveListenCommand,
-    CommActionCommand,
-    CommEffect,
-    CommRejection,
-    CrackSealCommand,
-    Edge,
-    EngineSnapshot,
-    GameEvent,
-    HardwareMod,
-    HardwareView,
-    InspectParcelCommand,
-    MoveCommand,
-    OpticsTier,
-    PlayerCommand,
-    PlayerView,
-    RenewOpticsCommand,
-    StoryTrigger,
-    SwapHardwareCommand,
-    TurnOutcome,
-    WaitCommand,
-    WorldData,
+    BLIND,
+    BLURRY,
+    CLEAR,
+    Card,
+    Choice,
+    City,
+    EndingView,
+    HostError,
+    Outcome,
+    Road,
+    State,
+    Story,
+    View,
+    World,
 )
-from on_loan.implants import LeaseManager, perceive, viewport_mode
-from on_loan.narrative import NarrativeEngine, RunLedger, delivery_choices, evaluate_ending
-from on_loan.world import WorldSimulation
+from on_loan.implants import BLURRY_MINUTES, eyes, look_at_map, minutes_until_worse, road_choices
+from on_loan.narrative import (
+    Ledger,
+    can_talk,
+    facts,
+    first,
+    fits,
+    hint,
+    lesson,
+    minutes_left,
+    options,
+)
 
-LATE_MINUTES = 15
-
-HARDWARE = {
-    HardwareMod.NONE: ("VEYLAN OPTICS", "Your own leased eyes, at whatever tier you can afford."),
-    HardwareMod.THERMAL_STRIP: (
-        "THERMAL STRIP",
-        "Warm bodies through walls, two hops out. Cannot read signs or screens.",
-    ),
-    HardwareMod.RF_SNIFFER: (
-        "RF SNIFFER",
-        "Transmitters, tripwires and sweep timers. Talks to wireless locks. No walls, no signs.",
-    ),
-    HardwareMod.KID_DASHCAM: ("KID'S DASHCAM", "A clean map, two turns late. Lead your targets."),
-}
-
-FLAG_NEWS = {
-    "skybridge_override": "Skybridge badge override loaded.",
-    "rooftop_hatch_code": "Rooftop hatch code memorised.",
-    "fence_offer": "A buyer is waiting at the relay dishes.",
-}
-
-TIER_NEWS = {
-    OpticsTier.FULL_LEASE: "Optics restored to full lease.",
-    OpticsTier.THROTTLED: "Optics throttled. Signage and hazard layers revoked.",
-    OpticsTier.DELINQUENT: "Optics delinquent. Billing overlays active.",
-    OpticsTier.REPO_BLACKOUT: "Optics repossessed. You still have your ears.",
-}
+PAID_MINUTES, FIXED_MINUTES = 10, 15
+MOVES_BEFORE_RENT = 2
 
 
-class Rejected(Exception):
-    """A command that costs nothing and changes nothing."""
+class NotPossible(Exception):
+    """An action that is not on the list right now."""
 
 
-class GameEngine:
+class Game:
     def __init__(
-        self, data: WorldData, narrative: NarrativeEngine, ledger: RunLedger, snapshot: EngineSnapshot
-    ) -> None:
-        self.sim = WorldSimulation(data)
-        self.narrative = narrative
-        self.ledger = ledger
-        self.snapshot = snapshot
-        self._recorded = False
-
-    @classmethod
-    def new_run(
-        cls,
-        data: WorldData,
-        narrative: NarrativeEngine,
-        ledger: RunLedger,
+        self,
+        story: Story,
+        maps: City,
+        ledger: Ledger,
         *,
         seed: int,
-        start_blind: bool = False,
-    ) -> GameEngine:
-        snapshot = EngineSnapshot(
-            scenario_revision=data.revision,
-            run_id=uuid4().hex,
-            start_blind=start_blind,
-            world=WorldSimulation(data).initial_state(seed),
-            lease=LeaseManager.initial(start_blind),
+        practice: bool = True,
+        blind: bool = False,
+        actions: tuple[str, ...] = (),
+    ) -> None:
+        self.story, self.maps, self.ledger = story, maps, ledger
+        self.setup = {"seed": seed, "practice": practice, "blind": blind}
+        self.run_id = uuid4().hex
+        self.actions: list[str] = []
+        self.points: list[tuple[int, str]] = []
+        self.save_problem = ""
+        self.new_ending = False
+        self.state = (
+            State(practice=True, place=maps.practice.start) if practice else self._nightfall(frozenset())
         )
-        opening = StoryTrigger.BLIND_START if start_blind else StoryTrigger.OPENING
-        fired = {opening}
-        if start_blind:
-            fired |= {StoryTrigger.BOUNCE, StoryTrigger.TIER_1, StoryTrigger.TIER_0}
-        messages = narrative.story(opening, snapshot)
-        snapshot = snapshot.model_copy(update={"messages": messages, "fired": frozenset(fired)})
-        return cls(data, narrative, ledger, snapshot)
+        if not practice:
+            self.state = replace(self.state, scenes=("job",))
+        for action in actions:
+            try:
+                self._do(action)
+            except (NotPossible, StopIteration) as error:
+                raise HostError("The saved game is damaged and cannot be continued.") from error
 
-    # --- GameSession ---
+    # --- for the screen
 
-    def view(self) -> PlayerView:
-        s = self.snapshot
-        mode = viewport_mode(s.lease.tier, s.active_mod)
-        prose = self.narrative.room_prose(s.world.current_node_id, mode)
-        return PlayerView(
-            frame=perceive(s.world, s.lease, s.active_mod, prose),
-            turn=s.world.turn,
-            credits=s.world.credits,
-            strikes=s.world.intercept_strikes,
-            favors_owed=s.favors_owed,
-            seal_intact=s.world.parcel.seal_intact,
-            manifest_transmitted=s.world.parcel.manifest_transmitted,
-            lease=LeaseManager.view(s.lease, s.world.elapsed_minutes, s.world.credits),
-            hardware=tuple(
-                HardwareView(
-                    mod=mod, name=HARDWARE[mod][0], description=HARDWARE[mod][1], active=mod is s.active_mod
+    @property
+    def world(self) -> World:
+        return self.maps.practice if self.state.practice else self.maps.night
+
+    def view(self) -> View:
+        s, story = self.state, self.story
+        place = self.world.place(s.place)
+        scene = story.scenes[s.scenes[0]] if s.scenes else None
+        ending = next((e for e in story.endings if e.id == s.ending), None)
+        if ending:
+            choices = []
+        elif scene:
+            choices = [
+                Choice(
+                    f"pick:{o.id}",
+                    o.say,
+                    ", ".join(
+                        part
+                        for part in (
+                            f"${o.money}" if o.money else "",
+                            f"{o.minutes} min" if o.minutes else "",
+                            "you owe a promise" if o.promise else "",
+                        )
+                        if part
+                    ),
+                    why=f"you have ${s.money}" if o.money > s.money else "",
+                    enabled=o.money <= s.money,
                 )
-                for mod in map(HardwareMod, s.world.owned_mods)
+                for o in options(scene, s)
+            ]
+        else:
+            choices = road_choices(self.world, s)
+            if not s.practice:
+                choices += [
+                    Choice(f"talk:{key}", other.talk)
+                    for key, other in story.scenes.items()
+                    if can_talk(other, s)
+                ]
+        return View(
+            practice=s.practice,
+            eyes=eyes(s),
+            eyes_minutes=minutes_until_worse(s),
+            minutes_left=max(0, minutes_left(s)),
+            money=s.money,
+            lives=max(0, 2 - s.caught),
+            promises=s.promises,
+            goal=first(story.goals, facts(s)),
+            title=place.name,
+            text=lesson(story, self.world, s)
+            if s.practice and not scene and not ending
+            else place.dark
+            if eyes(s) == BLIND
+            else place.look,
+            news=s.news,
+            map=look_at_map(self.world, s),
+            choices=tuple(choices),
+            things=tuple(f"{t.name}: {t.power}" for flag, t in story.things.items() if flag in s.flags),
+            scene=scene and Card(scene.who, first(scene.texts, facts(s)) or scene.text),
+            ending=ending
+            and EndingView(
+                title=ending.title,
+                text=ending.text,
+                money=s.money + ending.money,
+                echoes=tuple(line.text for line in story.echoes if fits(line.when, facts(s))),
+                new=self.new_ending,
             ),
-            contacts=self.narrative.contacts(s),
-            messages=s.messages,
-            events=s.events,
-            delivery_choices=delivery_choices(s),
-            summary=self.narrative.summarize(s, s.ending) if s.ending else None,
+            save_problem=self.save_problem,
         )
 
-    def submit(self, command: PlayerCommand) -> TurnOutcome:
-        if self.snapshot.ending:
-            retrying = not self._recorded
-            self._record()
-            error = None if retrying else "This run is over."
-            return TurnOutcome(ok=retrying, error=error, ending=self.snapshot.ending, view=self.view())
+    def hint(self) -> str:
+        return hint(self.story, self.world, self.state)
+
+    def how_to_play(self) -> str:
+        return self.story.how_to_play
+
+    def act(self, action: str) -> Outcome:
         try:
-            after = self._resolve(self.snapshot, command)
-        except Rejected as rejection:
-            return TurnOutcome(ok=False, error=str(rejection), view=self.view())
-        events = after.events[len(self.snapshot.events) :]
-        self.snapshot = after
-        if after.ending:
-            self._record()
-        return TurnOutcome(ok=True, events=events, ending=after.ending, view=self.view())
+            cards = self._do(action)
+        except NotPossible:
+            return Outcome(self.view())
+        self._save()
+        return Outcome(self.view(), tuple(cards))
 
-    def save(self) -> None:
-        if self.snapshot.ending:  # recording failed earlier: a checkpoint would hide the finished run
-            self._record()
-            return
-        self.ledger.save_checkpoint(self.snapshot)
+    def turning_points(self) -> tuple[tuple[int, str], ...]:
+        return tuple(self.points)
 
-    # --- rules ---
+    def back_to(self, point: int) -> Game:
+        """The same night, up to just before that choice."""
+        game = Game(self.story, self.maps, self.ledger, **self.setup, actions=tuple(self.actions[:point]))
+        game._save()
+        return game
 
-    def _record(self) -> None:
-        if not self._recorded:
-            self.ledger.complete_run(self.narrative.summarize(self.snapshot, self.snapshot.ending))
-            self._recorded = True
+    # --- saving
 
-    def _resolve(self, s: EngineSnapshot, command: PlayerCommand) -> EngineSnapshot:
-        match command:
-            case MoveCommand(exit_id=exit_id):
-                check = self.sim.check_move(s.world, exit_id, s.active_mod)
-                if check.edge is None:
-                    raise Rejected(check.error)
-                return self._pass_time(s, check.edge.travel_minutes, check.edge)
-            case WaitCommand():
-                return self._pass_time(s, WAIT_MINUTES)
-            case ActiveListenCommand():
-                return self._pass_time(s, LISTEN_MINUTES, listen=True)
-            case RenewOpticsCommand():
-                return self._pass_time(self._renew(s), RENEW_MINUTES)
-            case SwapHardwareCommand(mod=mod):
-                return self._pass_time(self._swap(s, mod), SWAP_MINUTES)
-            case CommActionCommand(contact=contact, option_id=option_id):
-                effect = self.narrative.resolve(s, contact, option_id)
-                if isinstance(effect, CommRejection):
-                    raise Rejected(effect.reason)
-                return self._pass_time(self._apply_comm(s, effect), COMM_MINUTES)
-            case CrackSealCommand():
-                if not s.world.parcel.seal_intact:
-                    raise Rejected("The seal is already broken.")
-                cracked = _with_parcel(s, seal_intact=False)
-                news = _event(s, "parcel", "The fuse snaps. The seal is broken for good.", urgent=True)
-                return self._pass_time(_log(cracked, news), CRACK_MINUTES)
-            case InspectParcelCommand():
-                reading = self.narrative.inspect_parcel(s)
-                clues = s.clues | ({reading.clue} if reading.clue else set())
-                return _log(s.model_copy(update={"clues": clues}), _event(s, "parcel", reading.text))
-        raise AssertionError(f"unhandled command {command!r}")
+    def _save(self) -> None:
+        try:
+            if self.state.ending:
+                self.new_ending = self.ledger.finish(self.run_id, self.state.ending, self.state.minutes)
+            else:
+                self.ledger.save(
+                    self.run_id,
+                    {"revision": self.story.revision, **self.setup, "actions": self.actions},
+                )
+            self.save_problem = ""
+        except HostError as error:
+            self.save_problem = str(error)
 
-    def _renew(self, s: EngineSnapshot) -> EngineSnapshot:
-        blocked = LeaseManager.renew_blocked_reason(s.lease, s.world.credits)
-        if blocked:
-            raise Rejected(blocked)
-        paid = _with_world(s, credits=s.world.credits - RENEWAL_COST)
-        lease = LeaseManager.renew(s.lease, s.world.elapsed_minutes + RENEW_MINUTES)
-        news = _event(s, "lease", f"{RENEWAL_COST}₵ paid. Ten minutes of full lease.")
-        return _log(paid.model_copy(update={"lease": lease}), news)
+    # --- the rules
 
-    def _swap(self, s: EngineSnapshot, mod: HardwareMod) -> EngineSnapshot:
-        if mod.value not in s.world.owned_mods:
-            raise Rejected("You do not have that hardware.")
-        if mod is s.active_mod:
-            raise Rejected("Already wired in.")
-        used = s.mods_used
-        name = HARDWARE[mod][0]
-        if mod is not HardwareMod.NONE and name not in used:
-            used = (*used, name)
-        news = _event(s, "hardware", f"{name} wired in.")
-        return _log(s.model_copy(update={"active_mod": mod, "mods_used": used}), news)
-
-    def _apply_comm(self, s: EngineSnapshot, effect: CommEffect) -> EngineSnapshot:
-        world = s.world
-        news = [_event(s, "comm", FLAG_NEWS[flag]) for flag in sorted(effect.grant_flags & FLAG_NEWS.keys())]
-        owned_mods = world.owned_mods
-        if effect.grant_mod:
-            owned_mods = (*owned_mods, effect.grant_mod.value)
-            news.append(_event(s, "hardware", f"{HARDWARE[effect.grant_mod][0]} acquired. Press H to equip."))
-        if effect.credits_spent:
-            news.append(_event(s, "comm", f"{effect.credits_spent}₵ sent."))
-        if effect.record and effect.record.is_owed_favor:
-            news.append(_event(s, "comm", f"You owe a favor: {effect.record.description}"))
-        lease = s.lease
-        if effect.kestrel_bypass:
-            lease = LeaseManager.kestrel_bypass(lease, world.elapsed_minutes + COMM_MINUTES)
-        if effect.transmit_manifest:
-            lease = LeaseManager.vexcorp_unlock(lease)
-        parcel = world.parcel.model_copy(
-            update={
-                "manifest_transmitted": world.parcel.manifest_transmitted or effect.transmit_manifest,
-                "extracted": world.parcel.extracted or effect.extract,
-                "fenced": world.parcel.fenced or effect.fence,
-            }
+    def _nightfall(self, flags: frozenset[str]) -> State:
+        night, rng = self.maps.night, random.Random(self.setup["seed"])
+        offsets = [(w.id, rng.randrange(len(w.path))) for w in night.walkers]
+        offsets += [(h.id, rng.randrange(h.period)) for h in night.hazards]
+        blind = self.setup["blind"]
+        return State(
+            practice=False,
+            place=night.start,
+            flags=flags | ({"blind_start"} if blind else set()),
+            offsets=tuple(offsets),
+            seen=frozenset({"job"}),
+            late_since=-BLURRY_MINUTES if blind else None,
         )
-        s = _with_world(
+
+    def _do(self, action: str) -> list[Card]:
+        kind, _, what = action.partition(":")
+        before = self.state
+        if before.ending or bool(before.scenes) != (kind == "pick"):
+            raise NotPossible(action)
+        if kind == "go":
+            road = next((r for r in city.roads(self.world, before) if r.to == what), None)
+            if road is None:
+                raise NotPossible(action)
+            if not city.is_open(road, before.flags):
+                return [Card("LOCKED", road.locked)]
+            cards = self._step(road.to, road)
+        elif kind == "stay":
+            cards = self._step(before.place)
+        elif kind == "talk":
+            if what not in self.story.scenes or not can_talk(self.story.scenes[what], before):
+                raise NotPossible(action)
+            self.state = replace(before, scenes=(what,))
+            cards = []
+        elif kind == "pick":
+            cards = self._pick(what)
+        else:
+            raise NotPossible(action)
+        self.actions.append(action)
+        cards += self._eyes_changed(before)
+        known = facts(self.state)
+        if ending := next((e.id for e in self.story.endings if fits(e.when, known)), None):
+            self.state = replace(self.state, ending=ending, scenes=())
+        return cards
+
+    def _step(self, target: str, road: Road | None = None) -> list[Card]:
+        """Everybody moves at once: you, and all the walkers."""
+        s = self.state
+        by = city.danger(self.world, s, target, road and road.hazard)
+        turn, minutes = s.turn + 1, s.minutes + (road.minutes if road else 1)
+        s = replace(s, turn=turn, news="")
+        if by and s.practice:
+            self.state = s
+            return [Card("CAUGHT!", self.story.lessons["caught"])]
+        if by:
+            self.state = replace(s, minutes=minutes + city.CAUGHT_MINUTES, caught=s.caught + 1)
+            if self.state.caught >= 2:
+                return [Card("CAUGHT AGAIN!", f"It was the {by}. That was your last chance.")]
+            self.state = replace(self.state, news=f"The {by} got you once. Don't let it happen again!")
+            if by == "collector":
+                self._open("bruno")
+            what = "pushes you back" if by in ("steam", "laser") else "sends you back"
+            return [
+                Card(
+                    "CAUGHT!",
+                    f"The {by} {what}. You lose {city.CAUGHT_MINUTES} minutes.",
+                    "That was your one free chance. If you are caught again, the game is over.",
+                )
+            ]
+        s = replace(s, minutes=s.minutes if s.practice else minutes)
+        if road is None:
+            heard = "You stop and listen. Now you know which roads are SAFE."
+            self.state = replace(
+                s,
+                listened=turn,
+                news="" if s.practice else heard if eyes(s) == BLIND else "One minute goes by.",
+            )
+            return []
+        s = replace(s, place=target, moves=s.moves + 1)
+        rent = MOVES_BEFORE_RENT if not self.setup["blind"] else 1
+        call = not s.practice and s.moves == rent
+        if call and s.late_since is None:
+            s = replace(s, late_since=minutes)
+        self.state = s
+        if call:
+            self._open("vex_call")
+        for key, scene in self.story.scenes.items():
+            if scene.at == s.place and fits(scene.when, facts(s)):
+                self._open(key)
+        return []
+
+    def _open(self, key: str) -> None:
+        s = self.state
+        if key not in s.seen:
+            self.state = replace(s, scenes=(*s.scenes, key), seen=s.seen | {key})
+
+    def _pick(self, option_id: str) -> list[Card]:
+        s = self.state
+        key, *waiting = s.scenes
+        scene = self.story.scenes[key]
+        option = next((o for o in options(scene, s) if o.id == option_id), None)
+        if option is None or option.money > s.money:
+            raise NotPossible(option_id)
+        if option.gives and not option.gives[0].startswith("asked"):
+            self.points.append((len(self.actions), f"{scene.who}: {option.say}"))
+        if option.goto:
+            waiting = [option.goto, *waiting]
+        elif option.again:
+            waiting = [key, *waiting]
+        s = replace(
             s,
-            credits=world.credits - effect.credits_spent,
-            unlocked_flags=world.unlocked_flags | effect.grant_flags,
-            owned_mods=owned_mods,
-            parcel=parcel,
+            flags=s.flags | set(option.gives),
+            scenes=tuple(waiting),
+            money=s.money - option.money,
+            minutes=s.minutes + option.minutes,
+            promises=s.promises + option.promise,
+            news="",
         )
-        records = (*s.records, effect.record) if effect.record else s.records
-        s = s.model_copy(
-            update={"lease": lease, "records": records, "messages": (*s.messages, *effect.replies)}
-        )
-        return _log(s, *news)
+        if "paid" in option.gives:
+            s = replace(s, clear_until=s.minutes + PAID_MINUTES)
+        if "fixed" in option.gives:
+            s = replace(s, clear_until=max(s.minutes, s.clear_until) + FIXED_MINUTES)
+        self.state = s
+        cards = [Card(scene.who, option.reply, option.now or "")] if option.reply else []
+        if "job" in option.gives:
+            self.state = self._nightfall(s.flags)
+            cards.append(Card("HOW TO PLAY", self.story.how_to_play))
+        if key == "vex_call" and not option.again and eyes(s) == BLURRY:
+            cards.append(Card("BLURRY EYES", self.story.eyes["blurry"]))
+        return cards
 
-    def _pass_time(
-        self, s: EngineSnapshot, minutes: int, edge: Edge | None = None, *, listen: bool = False
-    ) -> EngineSnapshot:
-        """Clock, patrols, intercepts, then the lease at the final minute, then the ending."""
-        # The tier the player last saw, not the one a purchase this turn just set.
-        tier_before = self.snapshot.lease.tier
-        step = self.sim.advance(s.world, minutes, edge)
-        world = step.state
-        if listen:
-            world = world.model_copy(update={"last_active_listen_turn": world.turn})
-        lease = s.lease
-        if step.moved:
-            lease = LeaseManager.record_move(lease, world.elapsed_minutes)
-        lease = LeaseManager.refresh(lease, world.elapsed_minutes)
-        s = _log(s.model_copy(update={"world": world, "lease": lease}), *step.events)
-        if lease.tier is not tier_before:
-            s = _log(s, _event(s, "lease", TIER_NEWS[lease.tier], urgent=lease.tier < tier_before))
-        s = s.model_copy(update={"ending": evaluate_ending(s)})
-        if s.ending:
-            return s
-        at_pier = step.moved and world.current_node_id == world.destination_node_id
-        if at_pier and not world.parcel.seal_intact:
-            s = _log(s, _event(s, "parcel", "The locker reads the broken fuse and stays shut.", urgent=True))
-        return self._tell_story(s)
-
-    def _tell_story(self, s: EngineSnapshot) -> EngineSnapshot:
-        world, parcel = s.world, s.world.parcel
-        due = {
-            StoryTrigger.BOUNCE: s.lease.bounce_minute is not None,
-            StoryTrigger.TIER_1: s.lease.tier is OpticsTier.DELINQUENT,
-            StoryTrigger.TIER_0: s.lease.tier is OpticsTier.REPO_BLACKOUT,
-            StoryTrigger.FIRST_STRIKE: world.intercept_strikes == 1,
-            StoryTrigger.SEAL_CRACKED: not parcel.seal_intact,
-            StoryTrigger.TRANSMITTED: parcel.manifest_transmitted,
-            StoryTrigger.LATE: world.cutoff_minutes - world.elapsed_minutes <= LATE_MINUTES,
-        }
-        for trigger, is_due in due.items():
-            if is_due and trigger not in s.fired:
-                messages = (*s.messages, *self.narrative.story(trigger, s))
-                s = s.model_copy(update={"messages": messages, "fired": s.fired | {trigger}})
-        return s
-
-
-def _event(s: EngineSnapshot, kind: str, text: str, *, urgent: bool = False) -> GameEvent:
-    return GameEvent(kind=kind, turn=s.world.turn, text=text, urgent=urgent)
-
-
-def _log(s: EngineSnapshot, *events: GameEvent) -> EngineSnapshot:
-    return s.model_copy(update={"events": (*s.events, *events)})
-
-
-def _with_world(s: EngineSnapshot, **changes) -> EngineSnapshot:
-    return s.model_copy(update={"world": s.world.model_copy(update=changes)})
-
-
-def _with_parcel(s: EngineSnapshot, **changes) -> EngineSnapshot:
-    return _with_world(s, parcel=s.world.parcel.model_copy(update=changes))
+    def _eyes_changed(self, before: State) -> list[Card]:
+        s, was, now = self.state, eyes(self.state if before.practice else before), eyes(self.state)
+        if s.practice or was == now or "broadcast" in s.flags:
+            return []
+        if now == BLIND:
+            return [Card("YOUR EYES ARE OFF", self.story.eyes["dark"])]
+        if now == BLURRY and was == CLEAR and before.late_since is not None:
+            self.state = replace(s, news="Your eyes are BLURRY again. You can't read the names.")
+        return []

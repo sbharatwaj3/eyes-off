@@ -6,17 +6,12 @@ from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
-from on_loan.contracts import (
-    CHECKPOINT_VERSION,
-    EndingId,
-    EngineSnapshot,
-    GameHostError,
-    LedgerStats,
-    RunSummary,
-)
+from on_loan.contracts import HostError
 
 SCHEMA_VERSION = 1
+SAVE_VERSION = 2
 
 _TABLES = {
     "on_loan_meta": "schema_version INTEGER NOT NULL",
@@ -30,8 +25,8 @@ _TABLES = {
 }
 
 
-class RunLedger:
-    """SQLite store for finished runs and one resumable checkpoint. All failures raise GameHostError."""
+class Ledger:
+    """SQLite store for the endings you found and one saved game. All failures raise HostError."""
 
     def __init__(self, path: Path) -> None:
         self._path = path
@@ -47,12 +42,12 @@ class RunLedger:
                 self._check_schema(db)
                 yield db
         except (sqlite3.Error, OSError, ValueError) as error:  # ValueError: undecodable or nonsense values
-            raise GameHostError(f"Cannot use the run ledger at {self._path}: {error}.") from error
+            raise HostError(f"Cannot use the save file at {self._path}: {error}.") from error
 
     def _check_schema(self, db: sqlite3.Connection) -> None:
         """Create our tables in a store that has none; refuse any store we do not fully understand."""
         if db.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
-            raise GameHostError(f"The run ledger at {self._path} is damaged. It has been left as it is.")
+            raise HostError(f"The save file at {self._path} is damaged. It has been left as it is.")
         names = {name for (name,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         if not any(name.startswith("on_loan_") for name in names):
             for name, columns in _TABLES.items():
@@ -65,70 +60,54 @@ class RunLedger:
             else []
         )
         if versions != [(SCHEMA_VERSION,)] or not names.issuperset(_TABLES):
-            raise GameHostError(
-                f"The run ledger at {self._path} was written by a newer or unknown version of this game. "
+            raise HostError(
+                f"The save file at {self._path} was written by a newer or unknown version of this game. "
                 "It has been left as it is."
             )
 
-    def stats(self) -> LedgerStats:
+    def found(self) -> dict[str, int]:
+        """Ending id -> how many times it was reached. Runs of older versions of the game are in here too."""
         with self._transaction() as db:
-            rows = db.execute(
-                "SELECT ending, COUNT(*), MIN(elapsed_minutes) FROM on_loan_runs GROUP BY ending"
-            ).fetchall()
-            best = {ending: minutes for ending, _, minutes in rows}
-            return LedgerStats(
-                total_runs=sum(count for _, count, _ in rows),
-                discovered=tuple(ending for ending in EndingId if ending.value in best),
-                best_ghost_minutes=best.get(EndingId.GHOST_COURIER.value),
-            )
+            return dict(db.execute("SELECT ending, COUNT(*) FROM on_loan_runs GROUP BY ending"))
 
-    def save_checkpoint(self, snapshot: EngineSnapshot) -> None:
+    def save(self, run_id: str, game: dict[str, Any]) -> None:
+        text = json.dumps({"checkpoint_version": SAVE_VERSION, **game})
         with self._transaction() as db:
-            db.execute(
-                "INSERT OR REPLACE INTO on_loan_checkpoint VALUES (1, ?, ?)",
-                (snapshot.run_id, snapshot.model_dump_json()),
-            )
+            db.execute("INSERT OR REPLACE INTO on_loan_checkpoint VALUES (1, ?, ?)", (run_id, text))
 
-    def has_checkpoint(self) -> bool:
-        with self._transaction() as db:
-            return db.execute("SELECT 1 FROM on_loan_checkpoint").fetchone() is not None
-
-    def load_checkpoint(self, scenario_revision: str) -> EngineSnapshot:
-        """Raises GameHostError when missing, corrupt, newer, or from another scenario revision."""
+    def load(self, revision: str) -> dict[str, Any] | None:
+        """The saved game, or None. A save from before the story changed cannot be played, so it is None."""
         with self._transaction() as db:
             row = db.execute("SELECT snapshot_json FROM on_loan_checkpoint").fetchone()
         if row is None:
-            raise GameHostError("There is no saved run to continue.")
+            return None
         try:
-            # Read the version on its own first: a newer save may not fit today's model at all.
-            if json.loads(row[0])["checkpoint_version"] != CHECKPOINT_VERSION:
-                raise GameHostError("The saved run was made by a newer version of this game.")
-            snapshot = EngineSnapshot.model_validate_json(row[0])
-        except (ValueError, KeyError, TypeError) as error:
-            raise GameHostError(
-                f"The saved run in {self._path} is damaged and cannot be continued."
-            ) from error
-        if snapshot.scenario_revision != scenario_revision:
-            raise GameHostError("The saved run belongs to a different version of Sector 9.")
-        return snapshot
+            game = json.loads(row[0])
+            if game.pop("checkpoint_version") > SAVE_VERSION:
+                raise HostError("The saved game was made by a newer version of this game.")
+            if game.pop("revision", None) != revision:
+                return None
+            game["actions"] = tuple(game["actions"])
+            return game
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            raise HostError("The saved game is damaged and cannot be continued.") from error
 
-    def complete_run(self, summary: RunSummary) -> None:
-        """Insert the run and clear its checkpoint in one transaction. Idempotent on run_id."""
+    def finish(self, run_id: str, ending: str, minutes: int) -> bool:
+        """Write the ending down once and drop its save. True if this ending is new."""
+        now = datetime.now(UTC).isoformat(timespec="seconds")
         with self._transaction() as db:
+            known = db.execute(
+                "SELECT 1 FROM on_loan_runs WHERE ending = ? AND run_id != ?", (ending, run_id)
+            ).fetchone()
             db.execute(
-                "INSERT INTO on_loan_runs VALUES (?, ?, ?, ?, ?) ON CONFLICT (run_id) DO NOTHING",
-                (
-                    summary.run_id,
-                    summary.ending.value,
-                    summary.elapsed_minutes,
-                    datetime.now(UTC).isoformat(timespec="seconds"),
-                    summary.model_dump_json(),
-                ),
+                "INSERT INTO on_loan_runs VALUES (?, ?, ?, ?, '{}') ON CONFLICT (run_id) DO NOTHING",
+                (run_id, ending, minutes, now),
             )
-            db.execute("DELETE FROM on_loan_checkpoint WHERE run_id = ?", (summary.run_id,))
+            db.execute("DELETE FROM on_loan_checkpoint")
+        return known is None
 
     def reset(self) -> None:
-        """Empty this app's tables only, in one transaction."""
+        """Empty this game's tables only."""
         with self._transaction() as db:
             db.execute("DELETE FROM on_loan_runs")
             db.execute("DELETE FROM on_loan_checkpoint")

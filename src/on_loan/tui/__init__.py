@@ -1,5 +1,5 @@
-"""Textual front end. Renders PlayerView, emits PlayerCommand, knows nothing else."""
+"""The screen. Draws a View and sends back the action that was picked, nothing else."""
 
-from .screens import OnLoanApp
+from .app import OnLoanApp
 
 __all__ = ["OnLoanApp"]

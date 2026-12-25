@@ -1,0 +1,794 @@
+# The whole story. Short words, short sentences: a test checks the reading level.
+#
+# Flags are plain words that a choice `gives`. `when`/`needs` lists flags that must be set; "!flag" must not be.
+# A choice disappears once it has nothing new to give (unless it says `repeat`). `again` keeps the conversation open after it.
+# docs/STORY.md explains who everyone is and how the choices lead to the endings.
+
+revision: "two-silver-eyes-1"
+
+intro:
+  - title: THE CITY
+    text: |-
+      This is your city. It never stops raining, and it never stops glowing.
+
+      People here do not own their eyes. They RENT them.
+  - title: VEX
+    text: |-
+      Every eye in the city comes from one company. It is called VEX.
+
+      If you pay your rent, you can see. If you don't, VEX turns your eyes off.
+  - title: YOU
+    text: |-
+      You are a runner. You carry boxes across the city at night.
+
+      Your own rent is due tonight. It is $500. You have $110.
+  - title: BZZT!
+    text: |-
+      Your phone buzzes. Someone called Sable has a job for you. One box. One night. $600.
+
+      That would save your eyes.
+  - title: TIKO
+    text: |-
+      A voice pops up in your ear. It is your friend Tiko, who lives on a roof with a hundred pigeons.
+
+      "Let's go get that box! It's not far. I'll show you how everything works on the way."
+
+lessons:
+  home: |-
+    TIKO: "First thing! See the list at the bottom? That is everything you can do. Press ENTER to pick the bright one."
+  street: |-
+    TIKO: "Wait! See GUARD on the map? His arrow points at the CORNER, so that road says DANGER. He takes one step each time you do something. Press the DOWN arrow, pick STAY HERE, and let him pass."
+  street_clear: |-
+    TIKO: "Now the road says SAFE. If he is at the CORNER, that's OK: see his arrow? He is leaving. Go!"
+  corner: |-
+    TIKO: "Hey, your eyes went off! That's just VEX being mean, because your rent is late. Don't panic. You still have ears. The road says ? because you can't see it. Pick STOP AND LISTEN."
+  corner_wait: |-
+    TIKO: "Good ears! You heard the guard, so now the road says DANGER. Listen one more time and let him leave."
+  corner_clear: |-
+    TIKO: "It says SAFE! That's the whole trick. Can't see? Listen first. Then walk."
+  corner_run: |-
+    TIKO: "He's coming to YOU! Staying is DANGER now. Walk back, quick!"
+  caught: |-
+    TIKO: "Oops! He got you. This is just practice, so it's fine. Tonight you can only be caught ONE time. The second time, it's over. So never pick DANGER."
+
+how_to_play: |-
+  1. Take the box to PIER 9 before your time runs out.
+
+  2. Every road tells you if it is SAFE or DANGER. Never pick DANGER. If you wait, danger walks away.
+
+  3. A road with a ? means you can't see it. Stop and listen first.
+
+  4. You can be caught once. The second time, the game is over.
+
+  5. The people you meet will remember what you do. It changes how your story ends.
+
+  Stuck? Press H. Tiko always knows the way.
+
+goals:
+  - {when: [practice], text: Go to the SHOP and get the box.}
+  - {when: [broadcast], text: "Everybody knows! Now bring Sable her eyes, at PIER 9."}
+  - {when: [vex_deal], text: "You choose: give the box to the VEX DESK, or to Sable at PIER 9."}
+  - {when: [opened], text: "You choose: show the city at the DISHES, or go to PIER 9."}
+  - {when: [], text: Take the box to PIER 9.}
+
+things:
+  heat: {name: Heat Glasses, power: You see DANGER even when your eyes are off.}
+  biscuit: {name: Biscuit, power: You see the MAP and all the names even when your eyes are off.}
+  radio: {name: Drone Radio, power: It opens every locked door.}
+  list: {name: The List, power: It shows that VEX cheats. Someone may want to see it.}
+  boat: {name: Little Boat, power: It waits for you under PIER 9.}
+
+# Shown when your eyes change.
+eyes:
+  blurry: |-
+    Your eyes are BLURRY. You can't read the names of places now. Read the sounds instead! If a road goes toward birds, what place could that be?
+  dark: |-
+    Your eyes are OFF. It is just like the practice. You can't see danger, so every road says ?. STOP AND LISTEN before you walk.
+  clear: |-
+    Your eyes are CLEAR again. You can see everything.
+
+tips:
+  - {at: gate, when: ["!gate_open", "!radio"], text: "Talk to Marrow. She can open the bridge."}
+  - {at: pigeons, when: ["!hatch_code", "!radio"], text: "Talk to me! I know the number for the roof door."}
+  - {at: sign, when: ["!hatch_code", "!radio"], text: "That door needs a number, and I have it. Come and ask me at the PIGEONS."}
+  - {at: dishes, when: [opened, "!broadcast"], text: "Those dishes reach every eye in the city. You could show everyone what is in the box!"}
+
+scenes:
+  # ---------------------------------------------------------------- the job
+  job:
+    who: SABLE
+    at: shop
+    text: |-
+      The screen lights up. A woman in dark glasses looks a little to the left of you.
+
+      "Are you the runner? Good. Take this box to PIER 9. Be there before 4:00. Please don't open it. I will pay you $600."
+    options:
+      - id: "yes"
+        say: I'll do it.
+        gives: [job]
+        reply: |-
+          "Thank you," she says, very quietly. The box slides out. It is as long as your arm, and warm.
+      - id: ask
+        say: What's in the box?
+        gives: [asked_sable]
+        again: true
+        reply: |-
+          She stops for a moment. "Something I lost," she says. "Something I need."
+      - id: "no"
+        say: No thanks. I'm going home.
+        gives: [said_no]
+
+  # ---------------------------------------------------------------- VEX calls
+  vex_call:
+    who: VEX IS CALLING
+    text: |-
+      "Hello, runner! Your rent is late. So I have made your eyes BLURRY. Soon I will turn them OFF.
+
+      But I see you have a box. I want that box! Bring it to my DESK, and your eyes will be free."
+    texts:
+      - when: [blind_start]
+        text: |-
+          "Hello, runner! You did not pay your rent. So I have turned your eyes OFF.
+
+          But I hear you have a box. I want that box! Bring it to my DESK, and your eyes will be free."
+    options:
+      - id: "yes"
+        say: OK, VEX. I'll bring you the box.
+        gives: [vex_deal]
+        reply: |-
+          "Wonderful!" The whole world turns sharp and bright. "I will be watching. With YOUR eyes, of course."
+        now: Your eyes stay CLEAR all night. VEX waits for you at the VEX DESK. You can still change your mind.
+      - id: why
+        say: Why do you want it?
+        gives: [asked_vex]
+        again: true
+        reply: |-
+          "It belonged to Ilse. She worked for me, and she told lies about me. Then she fell off a boat. So sad!" VEX does not sound sad.
+      - id: "no"
+        say: No. I already have a job.
+        gives: [refused_vex]
+        reply: |-
+          "Then enjoy the dark," says VEX. Click.
+        now: VEX will not help you now. But you have ears, and you have Tiko.
+
+  # ---------------------------------------------------------------- the station
+  oslo:
+    who: AN OLD MAN
+    at: station
+    text: |-
+      An old man in two hats sits on the floor. People walk around him.
+
+      "VEX turned off my eyes," he says. "But I PAID! I always pay! And now I can't find my train."
+    options:
+      - id: walk
+        say: Take his arm and walk him to his train.
+        minutes: 5
+        gives: [helped_oslo]
+        reply: |-
+          You walk slowly, arm in arm. "I'm Oslo," he says. "I look after the gate at PIER 9. For you, I'll keep it open late."
+        now: You get 10 extra minutes tonight. Oslo will remember you.
+      - id: taxi
+        say: Give him money for a taxi.
+        money: 20
+        gives: [helped_oslo]
+        reply: |-
+          "I'm Oslo," he says, and he shakes your hand for a long time. "I look after the gate at PIER 9. For you, I'll keep it open late."
+        now: You get 10 extra minutes tonight. Oslo will remember you.
+      - id: leave
+        say: Sorry, I'm in a hurry.
+        gives: [left_oslo]
+        reply: |-
+          "That's all right," he says, to the place where you were.
+        now: Oslo will remember that.
+
+  # ---------------------------------------------------------------- the gate
+  marrow:
+    who: MARROW
+    at: gate
+    talk: Talk to Marrow
+    text: |-
+      Marrow runs the night trains. She sits in the booth with a book and a big red button.
+
+      "This bridge is only for VEX workers," she says. "But I'm the one with the button. What will you give me?"
+    options:
+      - id: dad
+        say: Tell her about the old man in two hats.
+        needs: [helped_oslo, "!gate_open"]
+        gives: [gate_open, guard_friend, told_marrow]
+        reply: |-
+          Marrow puts down her book. "Two hats? That's my DAD! You helped my dad?" She hits the button hard. "Go. I'll tell the guard you're with me."
+        now: The bridge is OPEN. The guard will not catch you any more.
+      - id: pay
+        say: Pay her.
+        money: 30
+        gives: [gate_open]
+        reply: |-
+          "Thank you, please mind the gap," says Marrow. The gate slides open.
+        now: The bridge is OPEN.
+      - id: promise
+        say: Promise to help her one day.
+        promise: true
+        needs: ["!gate_open"]
+        gives: [gate_open, owes_marrow]
+        reply: |-
+          "I'll call you," says Marrow, and she writes your name in her book. The gate slides open.
+        now: The bridge is OPEN. You owe Marrow a promise.
+      - id: leave
+        say: Not now.
+
+  # ---------------------------------------------------------------- the VEX desk
+  vex_desk:
+    who: VEX
+    at: desk
+    talk: Talk to VEX
+    when: ["!broadcast"]
+    text: |-
+      The screen on the desk smiles at you. "Hello, runner! What do you have in that box?"
+    options:
+      - id: give
+        say: Here, VEX. Take the box.
+        gives: [gave_vex]
+      - id: list
+        say: I have your list, VEX. I know that you cheat.
+        needs: [list]
+        gives: [hush]
+      - id: pizza
+        say: It's a pizza.
+        needs: ["!vex_deal", "!past_desk"]
+        gives: [pizza, past_desk]
+        reply: |-
+          "A pizza," says VEX. The smile gets very wide. "Enjoy your pizza." You walk on, not too fast.
+        now: VEX believed you. For now.
+      - id: silent
+        say: Say nothing. Wait while the machine checks you.
+        minutes: 4
+        needs: ["!vex_deal", "!past_desk"]
+        gives: [past_desk]
+        reply: |-
+          A blue light goes up and down, up and down. The box is so warm that the machine thinks it is a cat. "Next!" says VEX.
+        now: You are through.
+      - id: later
+        say: I need a little more time.
+        needs: [vex_deal, "!past_desk"]
+        gives: [past_desk]
+        reply: |-
+          "Tick, tock," says VEX. The smile does not move at all.
+      - id: leave
+        say: Walk past the desk.
+        needs: [past_desk]
+
+  # ---------------------------------------------------------------- the clinic
+  kestrel:
+    who: DR. KESTREL
+    at: clinic
+    talk: Talk to Dr. Kestrel
+    text: |-
+      Dr. Kestrel dries her hands. She helps people that VEX has turned off. She never takes money.
+
+      "Sit down. I can help you tonight. One day, I will ask you to help me."
+    options:
+      - id: box
+        say: Can you check this box?
+        minutes: 2
+        needs: ["!opened"]
+        gives: [knows_eyes]
+        again: true
+        reply: |-
+          She puts her ear on the lid. "Two tiny motors," she says. "Left, right. Left, right. There is a pair of EYES in here. And they are awake."
+        now: Now you know what is in the box.
+      - id: heat
+        say: Get Heat Glasses.
+        promise: true
+        gives: [heat]
+        again: true
+        reply: |-
+          She puts a warm band on your head. "Now you can see anyone who moves, in any dark."
+        now: "You have the HEAT GLASSES. You see DANGER even when your eyes are off. You owe Dr. Kestrel a promise."
+      - id: fix
+        say: Fix my eyes for 15 minutes.
+        promise: true
+        needs: [rent_late, "!vex_deal", "!broadcast"]
+        gives: [fixed]
+        again: true
+        reply: |-
+          "Look at the lamp. This will sting." Then everything is bright and sharp.
+        now: Your eyes are CLEAR for 15 minutes. You owe Dr. Kestrel a promise.
+      - id: implant
+        say: Put the silver eyes in ME.
+        needs: [opened, "!broadcast"]
+        goto: implant
+      - id: leave
+        say: Thank you. I have to go.
+
+  implant:
+    who: DR. KESTREL
+    text: |-
+      She does not smile. "I can do that. VEX could never turn you off again.
+
+      But these eyes belong to someone. If you keep them, she stays in the dark."
+    options:
+      - id: "yes"
+        say: Do it. I want to keep them.
+        gives: [new_eyes]
+      - id: "no"
+        say: No. That would be wrong.
+        reply: |-
+          "Good," says Dr. Kestrel, and she turns off the big lamp.
+
+  # ---------------------------------------------------------------- the pigeons
+  tiko:
+    who: TIKO
+    at: pigeons
+    talk: Talk to Tiko
+    text: |-
+      It's Tiko! There are feathers everywhere. "You made it! And this is Biscuit. She has one eye, and she is not scared of anything."
+    options:
+      - id: code
+        say: How do I get across the roofs?
+        gives: [hatch_code]
+        again: true
+        reply: |-
+          "There's a small door behind the big sign. The number is 7-7-4-1. Don't write it on your hand. The last guy wrote it on his hand."
+        now: You can open the small door at the SIGN.
+      - id: biscuit
+        say: Can I borrow Biscuit?
+        promise: true
+        gives: [biscuit]
+        again: true
+        reply: |-
+          Biscuit lands on your head. She has a tiny camera. "She flies ahead and shows you the map. But you owe me one!"
+        now: You have BISCUIT. You see the map and the names even when your eyes are off. You owe Tiko a promise.
+      - id: come
+        say: Come with me, Tiko. I need you.
+        needs: ["!tiko_safe"]
+        gives: [tiko_came]
+        again: true
+        reply: |-
+          "YES! I mean, OK, cool." Tiko already has a coat on. "I know how those giant dishes work, you know."
+        now: Tiko is coming with you.
+      - id: stay
+        say: Stay here, Tiko. It's too dangerous tonight.
+        needs: ["!tiko_came"]
+        gives: [tiko_safe]
+        again: true
+        reply: |-
+          "Aww." Tiko kicks a bucket. "Fine. But I'm still in your ear."
+        now: Tiko will stay safe at home.
+      - id: buyer
+        say: Who would pay for what's in this box?
+        needs: [opened, "!broadcast"]
+        gives: [buyer]
+        again: true
+        reply: |-
+          Tiko looks at the eyes, and then at you. "There's a man with an umbrella, up at the DISHES. He pays $900 for strange things. He gives me the creeps."
+        now: You can sell the eyes at the DISHES.
+      - id: leave
+        say: I have to go.
+
+  # ---------------------------------------------------------------- the sign
+  drone:
+    who: A LITTLE DRONE
+    at: sign
+    text: |-
+      One of VEX's flying drones is stuck in the wires of the giant sign. It looks at you. "Beep?" it says. "Beep?"
+    options:
+      - id: free
+        say: Untangle it and let it go.
+        minutes: 3
+        gives: [drone_friend]
+        reply: |-
+          It flies around your head three times. "BEEP!" Then it goes to tell its friend about you.
+        now: The drone will not catch you any more.
+      - id: radio
+        say: Take the radio out of it.
+        minutes: 1
+        gives: [radio]
+        reply: |-
+          "Bee..." says the drone. Then it says nothing. Its radio blinks in your hand.
+        now: You have the DRONE RADIO. It opens every locked door.
+      - id: leave
+        say: Leave it there.
+        gives: [left_drone]
+        reply: |-
+          You can hear it beeping for a long time.
+
+  # ---------------------------------------------------------------- the dishes
+  dishes:
+    who: THE GIANT DISHES
+    at: dishes
+    talk: Use the giant dishes
+    when: [opened, "!broadcast"]
+    text: |-
+      These dishes send pictures to every rented eye in the city. The silver eyes in your box begin to glow.
+
+      You could show EVERYBODY what Ilse saw. But VEX would be very, very angry.
+    options:
+      - id: together
+        say: "\"Tiko, plug it in!\""
+        minutes: 3
+        needs: [tiko_came]
+        gives: [broadcast]
+        reply: &everybody |-
+          Every eye in the city blinks. Then everybody sees it: the white room, the list, the man who laughs. Windows open. People begin to shout.
+
+          "YOU," says VEX in your ear. Then your eyes go black.
+        now: The whole city knows! But VEX turned your eyes OFF. Bring the silver eyes to Sable. Use your ears.
+      - id: alone
+        say: Work out how to plug it in.
+        minutes: 8
+        needs: ["!tiko_came"]
+        gives: [broadcast]
+        reply: *everybody
+        now: The whole city knows! But VEX turned your eyes OFF. Bring the silver eyes to Sable. Use your ears.
+      - id: sell
+        say: Sell the eyes to the man with the umbrella.
+        needs: [buyer]
+        gives: [sold]
+      - id: leave
+        say: Not now.
+
+  # ---------------------------------------------------------------- the tunnel
+  bag:
+    who: A FLOATING BAG
+    at: tunnel
+    text: |-
+      Something bumps your leg. It is a bag with the word VEX on it. Inside is a long list of names.
+
+      Next to every name it says: PAID. TURN OFF ANYWAY. The last name on the list is YOURS.
+    options:
+      - id: take
+        say: Take the list with you.
+        gives: [list]
+        reply: |-
+          You fold it up and keep it dry. So VEX was going to turn you off tonight, even if you paid!
+        now: You have THE LIST. Someone may want to see it.
+      - id: leave
+        say: Leave it. This is too big for me.
+        gives: [left_list]
+        reply: |-
+          The bag floats away in the dark. You keep thinking about it.
+
+  # ---------------------------------------------------------------- the drain
+  boat:
+    who: A LITTLE BOAT
+    at: drain
+    text: |-
+      A little rowing boat bumps against the wall. Nobody is in it. It has two seats.
+    options:
+      - id: take
+        say: Tie it up under PIER 9.
+        minutes: 3
+        gives: [boat]
+        reply: |-
+          You pull it along the wall and tie a good knot.
+        now: A BOAT waits for you under PIER 9.
+      - id: leave
+        say: Leave it. I need to hurry.
+
+  # ---------------------------------------------------------------- the road
+  car:
+    who: A WHITE CAR
+    at: road
+    when: ["!broadcast"]
+    text: |-
+      A white car stops next to you. There is no driver. The door opens.
+
+      "Last chance," says VEX. "Get in with the box. Free eyes, for ever and ever."
+    options:
+      - id: "no"
+        say: Shut the door and walk on.
+        gives: [refused_car]
+        reply: |-
+          The car follows you for a little while. Then it turns around.
+      - id: "yes"
+        say: Get in the car.
+        gives: [gave_vex]
+
+  # ---------------------------------------------------------------- caught by the collector
+  bruno:
+    who: THE COLLECTOR
+    text: |-
+      A big, tired man steps in front of you. "I'm Bruno. I take people's eyes back for VEX.
+
+      This is your one warning. The next time, I have to take yours."
+    options:
+      - id: list
+        say: Show him the list. His name is on it too.
+        needs: [list]
+        gives: [bruno_friend, bruno_quit]
+        reply: |-
+          He reads it two times. "But I PAID," says Bruno. He puts his bag down on the ground, and he does not pick it up again.
+        now: Bruno will not catch you any more. Nobody will do his job tonight.
+      - id: ask
+        say: Do you like this job, Bruno?
+        minutes: 2
+        gives: [bruno_friend]
+        reply: |-
+          Nobody ever asked him that before. "No," he says. "But my eyes are rented too." He thinks about it. "I didn't see you tonight, OK?"
+        now: Bruno will not catch you any more.
+      - id: leave
+        say: Run!
+        gives: [ran_from_bruno]
+        reply: |-
+          You hear him sigh behind you.
+
+  # ---------------------------------------------------------------- the box
+  box:
+    who: THE BOX
+    talk: Look at the box
+    anywhere: true
+    when: ["!opened"]
+    text: |-
+      A steel box, as long as your arm. It is warm. There is a red seal on the lid, and a note that says PLEASE KEEP ME UPRIGHT.
+    options:
+      - id: listen
+        say: Put your ear on it.
+        gives: [knows_eyes]
+        again: true
+        reply: |-
+          You hear two tiny motors. Left, right. Left, right. Like something is LOOKING AROUND in there. It must be a pair of eyes!
+        now: Now you know what is in the box.
+      - id: open
+        say: Break the seal and open it.
+        goto: open_box
+      - id: leave
+        say: Put it back in your bag.
+
+  open_box:
+    who: THE BOX
+    text: |-
+      If you break the red seal, you can't fix it. Sable will know that you looked.
+    options:
+      - id: "yes"
+        say: Break it.
+        minutes: 1
+        gives: [opened, knows_eyes]
+        reply: |-
+          Two silver eyes look up at you. When you touch them, you see what they saw.
+
+          A white room at VEX. A man with a long list of names. "All of these people paid," he says. "Turn them off anyway. They will pay us twice!" And he laughs. On the eyes there is a name: ILSE.
+        now: "The eyes are proof that VEX cheats! The giant DISHES could show them to the whole city."
+      - id: "no"
+        say: Leave it closed.
+
+  # ---------------------------------------------------------------- paying VEX
+  pay:
+    who: PAY VEX
+    talk: Pay VEX $40 to see for 10 minutes
+    anywhere: true
+    when: [rent_late, "!eyes_clear", "!broadcast"]
+    text: |-
+      Your eyes will be CLEAR for 10 minutes.
+
+      But be careful. If you pay, VEX knows where you are.
+    options:
+      - id: "yes"
+        say: Pay.
+        money: 40
+        repeat: true
+        gives: [paid]
+        reply: |-
+          "Thank you!" says VEX. "I see you now."
+        now: Your eyes are CLEAR for 10 minutes. VEX knows where you are.
+      - id: "no"
+        say: Keep your money.
+
+  # ---------------------------------------------------------------- the end
+  sable:
+    who: SABLE
+    at: pier
+    talk: Talk to Sable
+    text: |-
+      A woman in dark glasses stands under the lamp. She turns to the sound of your feet, and not to your face.
+
+      "Is that my box?" she asks.
+    texts:
+      - when: [broadcast]
+        text: |-
+          Sable stands under the lamp. She is crying and laughing. "I heard them! They are shouting in every window! My name is Ilse. Those are MY eyes. You showed everyone what I saw."
+      - when: [knows_eyes]
+        text: |-
+          A woman in dark glasses stands under the lamp. She turns to the sound of your feet, and not to your face.
+
+          "They're YOUR eyes," you say. She nods. "My name is Ilse. I saw how VEX cheats. So I took out my own eyes and hid them. They are the only proof."
+    options:
+      - id: ask
+        say: First, tell me what's in it.
+        needs: ["!knows_eyes"]
+        gives: [knows_eyes]
+        again: true
+        reply: |-
+          Slowly, she takes off her glasses. There is nothing behind them. "My eyes," she says.
+      - id: give
+        say: Give her the box.
+        gives: [delivered]
+      - id: partner
+        say: "\"Keep the $600. Let me help you fight VEX.\""
+        needs: [knows_eyes, "!broadcast", "!vex_deal"]
+        gives: [partners]
+      - id: sail
+        say: Give her the box, and leave together in the little boat.
+        needs: [boat]
+        gives: [sailed]
+      - id: keep
+        say: Keep the box and walk away.
+        gives: [kept]
+
+# The first ending whose `when` is true is the one you get. `hint` is shown until you have found it.
+endings:
+  - id: stayed_home
+    when: [said_no]
+    title: You Stayed Home
+    hint: What if you just say no?
+    text: |-
+      You go home and make some soup. It is good soup. At 4:00 your eyes go off, and you finish it in the dark.
+
+      Somewhere out there, a box is still waiting for someone.
+  - id: caught_truth
+    when: [caught, broadcast]
+    title: They Caught You, Not the Truth
+    hint: Show everyone, and then have very bad luck.
+    text: |-
+      They take you to a white room. "Who else has seen it?" they ask.
+
+      You start to laugh. Through the wall you can hear the whole city shouting. In the morning somebody opens your door, and it is not VEX.
+  - id: caught
+    when: [caught]
+    title: Caught!
+    hint: Pick DANGER. Twice.
+    text: |-
+      This time there is no warning. They take the box. Then they turn off your eyes, and this time it is for good.
+
+      The last thing you hear is the box. Left, right. Left, right. It is still looking for someone.
+  - id: late_truth
+    when: [late, broadcast]
+    title: The Truth Got Out
+    hint: Show everyone, but miss Sable.
+    text: |-
+      It is 4:00, and PIER 9 is shut. You sit down with the box on your knees.
+
+      But all over the city, lights go on. Everybody saw. Sable will hear about it, and one day you will find her.
+  - id: late
+    when: [late]
+    title: Too Late
+    hint: Take all the time you want.
+    text: |-
+      It is 4:00. The gate on PIER 9 shuts with a clang. A boat goes out into the dark, and Sable is on it.
+
+      You are still holding her box. It is still warm.
+  - id: company
+    when: [gave_vex]
+    title: "VEX's Favorite"
+    hint: Give VEX what it wants.
+    text: |-
+      VEX keeps its promise. Your eyes are free for ever. They are so sharp that you can count the raindrops.
+
+      But some nights they move, and you are not the one who is moving them.
+  - id: hush
+    when: [hush]
+    title: A Quiet Deal
+    hint: Find a secret in the water, and show it to the wrong person.
+    text: |-
+      VEX stops smiling for one second. Then it says: "Give me that list and that box, tell nobody, and you will never pay again."
+
+      You say yes. You never pay again. And every time you pass someone sitting in the dark, you walk a little faster.
+  - id: new_eyes
+    when: [new_eyes]
+    title: "Somebody Else's Eyes"
+    hint: A doctor could use what is in the box.
+    text: |-
+      You wake up, and the world is silver and clear. Nobody can ever turn you off now.
+
+      But when you sleep, you see her dreams. A boat. A pier. A lamp. She is still waiting there.
+  - id: sold
+    when: [sold]
+    title: Rich and Sorry
+    money: 900
+    hint: Someone with an umbrella pays very well.
+    text: |-
+      The man with the umbrella counts out $900. You ask him what he wants the eyes for. He just smiles.
+
+      You are rich! You buy the best eyes in the city. They work very well. It is hard to look in a mirror with them.
+  - id: sailed
+    when: [sailed]
+    title: Two Seats
+    hint: You need something from the DRAIN.
+    text: |-
+      You row, and Sable puts her own eyes back in. "Oh," she says. "There are so many STARS."
+
+      By morning the city is just a small glow behind you. Out here, nobody rents anything.
+  - id: everybody_sees
+    when: [delivered, broadcast]
+    title: Everybody Sees
+    money: 600
+    hint: Open the box. Show everyone. Then finish the job.
+    text: |-
+      Sable puts her eyes back in, and the first thing she sees is you.
+
+      In the morning, nobody in the whole city pays VEX. Not one person. By lunch, VEX turns every eye back on and says sorry. By dinner, there is no VEX.
+  - id: double_cross
+    when: [delivered, vex_deal]
+    title: You Tricked VEX
+    money: 600
+    hint: Say yes to VEX, and then do something else.
+    text: |-
+      "WHERE is my box?" says VEX. You wave at the sky with both hands, and you give the box to Sable.
+
+      You ran all night on VEX's own free eyes! They go off at 4:01. But you have $600, and a very good story.
+  - id: partners
+    when: [partners]
+    title: Partners
+    hint: Know the secret. Don't take the money.
+    text: |-
+      "You don't want the money?" says Sable. "Then you must want something bigger." She shakes your hand.
+
+      Your eyes go off at 4:00. The next night there is a knock on your door. Two chairs, one lamp, one plan. VEX has no idea what is coming.
+  - id: followed
+    when: [delivered, paid]
+    title: They Followed You
+    money: 600
+    hint: Pay VEX to see, and finish the job anyway.
+    text: |-
+      Sable takes the box. Then a bright light hits the pier. VEX saw where you paid, and it came to look.
+
+      "RUN!" says Sable, and you both do. You keep the $600. She keeps her eyes. But now VEX knows her face again, and yours too.
+  - id: you_looked
+    when: [delivered, opened]
+    title: You Looked
+    money: 300
+    hint: Break the seal, and tell only Sable.
+    text: |-
+      Sable feels the broken seal with her thumb. "You looked," she says. "Then you know. And you still brought them to me."
+
+      She gives you half the money. It is not enough for the rent. But she tells you her real name, and she says: "Be ready."
+  - id: promises
+    when: [delivered, many_promises]
+    title: Too Many Promises
+    money: 600
+    hint: Say "I owe you one" again and again.
+    text: |-
+      Sable pays you, and your eyes are safe. Then your phone rings. And rings. And rings.
+
+      Everyone who helped you tonight needs help now. You will be busy for a year. It is strange, but you don't really mind.
+  - id: clean
+    when: [delivered]
+    title: The Perfect Runner
+    money: 600
+    hint: Do the job. Don't look, don't pay, don't owe.
+    text: |-
+      Sable holds the box with both arms, like a baby. "You didn't open it," she says. "Nobody ever does what I ask."
+
+      You pay your rent with one minute to go. The city is bright and sharp. You never find out why she was crying.
+  - id: kept
+    when: [kept]
+    title: The Box on Your Shelf
+    hint: Get all the way there, and then walk away.
+    text: |-
+      You walk home with the box. You put it on a shelf, the right way up.
+
+      Some nights you hear it. Left, right. Left, right. It is looking for her.
+
+# "Because of you": every line whose `when` is true is shown at the end.
+echoes:
+  - {when: [helped_oslo, broadcast], text: "OSLO can see again. He came to find you, in three hats."}
+  - {when: [helped_oslo, "!broadcast"], text: "OSLO got home safe. He tells everyone about the runner who stopped for him."}
+  - {when: [left_oslo, broadcast], text: "OSLO can see again. He does not know your face, because you did not stop."}
+  - {when: [left_oslo, "!broadcast"], text: "OSLO sat in the station until the morning. Nobody stopped."}
+  - {when: [told_marrow], text: "MARROW had breakfast with her dad for the first time in a year."}
+  - {when: [owes_marrow], text: "MARROW still has your name in her book. She will call you."}
+  - {when: [gate_open, "!told_marrow", helped_oslo], text: "MARROW never found out that you helped her dad."}
+  - {when: [drone_friend], text: "THE LITTLE DRONE follows you to the shop, to the park, everywhere. Beep!"}
+  - {when: [radio], text: "THE LITTLE DRONE is still in the wires of the sign. It does not beep any more."}
+  - {when: [left_drone], text: "THE LITTLE DRONE is still stuck. If you listen at night, you can hear it."}
+  - {when: [tiko_came, caught], text: "TIKO was with you, and TIKO got caught too. Biscuit is waiting on the roof."}
+  - {when: [tiko_came, "!caught"], text: "TIKO will talk about this night for ever."}
+  - {when: [tiko_safe], text: "TIKO was safe at home all night, and is still a bit angry about it."}
+  - {when: [biscuit], text: "BISCUIT has decided that your head is her nest now."}
+  - {when: [bruno_quit], text: "BRUNO threw his bag in the sea. He works at a bakery now."}
+  - {when: [bruno_friend, "!bruno_quit"], text: "BRUNO began to look the other way more and more."}
+  - {when: [ran_from_bruno], text: "BRUNO is still out there every night, with his bag."}
+  - {when: [list, "!hush", "!bruno_quit"], text: "THE LIST is safe with you. One day it will matter."}
+  - {when: [left_list], text: "THE LIST floated out to sea. A thousand names, and nobody read them."}
+  - {when: [pizza], text: "VEX is looking all over the city for a pizza."}
+  - {when: [heat], text: "DR. KESTREL let you keep the Heat Glasses. She smiled, and that is rare."}
+  - {when: [paid], text: "VEX kept a map of every place where you paid."}

@@ -1,0 +1,196 @@
+# The two maps. `art` is drawn as it is: every place name must appear in it exactly once, in capitals,
+# with two free cells in front (the number of the matching choice goes there).
+# A road's `go` finishes with "to PLACE" when you can read signs, and with `sound` when you cannot.
+
+practice:
+  start: home
+  goal: shop
+  art: |2
+
+
+
+      HOME ─────────  STREET ─────────  CORNER ─────────  SHOP ─────────  PARK
+
+
+
+  places:
+    - id: home
+      name: HOME
+      look: Your room. One bed, one lamp, one pair of running shoes.
+      dark: Your own bed creaks. You are home.
+      roads:
+        - {to: street, go: Walk out, minutes: 1, sound: rain falling}
+    - id: street
+      name: STREET
+      look: Rain, puddles and pink lights. Your shoes are wet already.
+      dark: Rain on every side.
+      roads:
+        - {to: corner, go: Walk on, minutes: 1, sound: a buzzing street lamp}
+        - {to: home, go: Walk back, minutes: 1, sound: your bed creaking}
+    - id: corner
+      name: CORNER
+      look: A tall lamp buzzes over an empty corner.
+      dark: A street lamp buzzes over your head.
+      roads:
+        - {to: shop, go: Walk on, minutes: 1, sound: a door bell}
+        - {to: street, go: Walk back, minutes: 1, sound: rain falling}
+    - id: shop
+      name: SHOP
+      look: A tiny shop with one screen on the wall.
+      dark: A door bell rings above you.
+      roads:
+        - {to: corner, go: Walk back, minutes: 1, sound: a buzzing street lamp}
+        - {to: park, go: Walk on, minutes: 1, sound: wet leaves}
+    - id: park
+      name: PARK
+      look: Four trees and a bench.
+      dark: Wet leaves move in the wind.
+      roads:
+        - {to: shop, go: Walk back, minutes: 1, sound: a door bell}
+  walkers:
+    - {id: guard, name: guard, path: [park, shop, corner, shop, shop, shop, park]}
+
+night:
+  start: shop
+  goal: pier
+  art: |2
+                PIGEONS ─────────  SIGN ───────────  DISHES ─────────────┐
+                  │  └──┐                              │                 │
+                  │     GATE ───────  BRIDGE ───────── │ ──  VEX DESK ──  ROAD
+                  │  ┌──┘                              │                 │
+      SHOP ──  STATION                                 │               PIER 9
+                  │                                    │                 │
+                CLINIC ──────────  TUNNEL ───────────  PIPES ────────  DRAIN
+
+  places:
+    - id: shop
+      name: SHOP
+      look: The tiny shop where you got the box. The only way on is past the trains.
+      dark: The door bell rings above you. This is the shop.
+      roads:
+        - {to: station, go: Walk, minutes: 4, sound: a train}
+    - id: station
+      name: STATION
+      look: A big, bright train station. You can go over the roofs, across the bridge or through the tunnels.
+      dark: Trains rumble. A voice says sorry for the delay. This is the station.
+      roads:
+        - {to: pigeons, go: Climb the ladder, minutes: 6, sound: birds cooing}
+        - {to: gate, go: Take the stairs, minutes: 5, sound: a gate that beeps}
+        - {to: clinic, go: Go down the ramp, minutes: 6, sound: an old love song}
+        - {to: shop, go: Walk back, minutes: 4, sound: a door bell}
+    - id: gate
+      name: GATE
+      look: A steel gate, and behind it a glass bridge high above the street. A woman in a booth has the button.
+      dark: A gate goes beep, beep, beep. Someone in a booth turns a page.
+      roads:
+        - to: bridge
+          go: Go through the gate
+          minutes: 5
+          sound: wind on glass
+          locked_until: [gate_open, radio]
+          locked: The gate is locked. Marrow is in the booth, and she has the button. Talk to her.
+        - {to: pigeons, go: Climb the fire ladder, minutes: 4, sound: birds cooing}
+        - {to: station, go: Go down the stairs, minutes: 5, sound: a train}
+    - id: bridge
+      name: BRIDGE
+      look: A bridge made of glass. The street is very, very far down. A red laser blinks at the far end.
+      dark: Your steps ring on glass. The wind whistles.
+      roads:
+        - {to: desk, go: Cross the laser, minutes: 5, sound: soft music, hazard: laser}
+        - {to: gate, go: Walk back, minutes: 5, sound: a gate that beeps}
+    - id: desk
+      name: VEX DESK
+      look: A clean white room with a clean white desk. The screen on it follows you with a smile.
+      dark: Soft music plays. The floor is carpet. This is the VEX desk.
+      roads:
+        - {to: road, go: Take the way out, minutes: 4, sound: cars}
+        - {to: bridge, go: Cross the laser, minutes: 5, sound: wind on glass, hazard: laser}
+    - id: clinic
+      name: CLINIC
+      look: A doctor's room, hidden in a basement. Dr. Kestrel fixes eyes here, and VEX does not know.
+      dark: An old love song plays on a radio. It smells of soap. This is the clinic.
+      roads:
+        - {to: tunnel, go: Go down the tunnel, minutes: 8, sound: water dripping}
+        - {to: station, go: Go up the ramp, minutes: 6, sound: a train}
+    - id: tunnel
+      name: TUNNEL
+      look: A long brick tunnel. Cold water comes up to your knees.
+      dark: Cold water pulls at your knees. Drip. Drip. Drip.
+      roads:
+        - {to: pipes, go: Follow the water, minutes: 9, sound: pipes hissing}
+        - {to: drain, go: Crawl through the warm hole, minutes: 6, sound: seagulls, secret: heat}
+        - {to: clinic, go: Walk back, minutes: 8, sound: an old love song}
+    - id: pipes
+      name: PIPES
+      look: Fat hot pipes on every side. Every few minutes they blow out steam. A ladder goes all the way up to the roofs.
+      dark: Hot air. The pipes hiss and knock.
+      roads:
+        - {to: drain, go: Run past the steam, minutes: 8, sound: seagulls, hazard: steam}
+        - {to: dishes, go: Climb the long ladder, minutes: 6, sound: a deep hum}
+        - {to: tunnel, go: Walk back, minutes: 9, sound: water dripping}
+    - id: drain
+      name: DRAIN
+      look: The tunnel ends here, at the sea. A ladder goes up to PIER 9.
+      dark: Seagulls! Fresh air! You are at the sea.
+      roads:
+        - {to: pier, go: Climb the ladder, minutes: 7, sound: a bell on a boat}
+        - {to: pipes, go: Run past the steam, minutes: 8, sound: pipes hissing, hazard: steam}
+        - {to: tunnel, go: Crawl through the warm hole, minutes: 6, sound: water dripping, secret: heat}
+    - id: pigeons
+      name: PIGEONS
+      look: A roof full of pigeons. Tiko lives up here, and knows every bird by name.
+      dark: A hundred pigeons say coo. This is Tiko's roof.
+      roads:
+        - {to: sign, go: Climb across the roofs, minutes: 6, sound: a loud buzz}
+        - {to: gate, go: Go down the fire ladder, minutes: 4, sound: a gate that beeps}
+        - {to: station, go: Climb down the ladder, minutes: 6, sound: a train}
+    - id: sign
+      name: SIGN
+      look: You are behind a giant pink sign. It says VEX SEES YOU. There is a small door with a number lock.
+      dark: A giant sign buzzes so loud that your teeth shake.
+      roads:
+        - to: dishes
+          go: Use the small door
+          minutes: 6
+          sound: a deep hum
+          locked_until: [hatch_code, radio]
+          locked: The door wants a number. Tiko knows it. Tiko is back at the PIGEONS.
+        - {to: pigeons, go: Climb back over the roofs, minutes: 6, sound: birds cooing}
+    - id: dishes
+      name: DISHES
+      look: Giant silver dishes, as big as buses. They send pictures to every rented eye in the city.
+      dark: A deep hum fills your chest. These are the giant dishes.
+      roads:
+        - {to: road, go: Slide down the cable, minutes: 6, sound: cars}
+        - {to: pipes, go: Climb down the long ladder, minutes: 6, sound: pipes hissing}
+        - to: sign
+          go: Use the small door
+          minutes: 6
+          sound: a loud buzz
+          locked_until: [hatch_code, radio]
+          locked: The door wants a number. Tiko knows it. Tiko is over at the PIGEONS.
+    - id: road
+      name: ROAD
+      look: A wide, wet road beside the sea. You can see the lamp on PIER 9 from here.
+      dark: Cars hiss past in the rain. You can smell the sea.
+      roads:
+        - {to: pier, go: Walk to the lamp, minutes: 3, sound: a bell on a boat}
+        - {to: dishes, go: Climb the cable, minutes: 6, sound: a deep hum}
+        - {to: desk, go: Walk back in, minutes: 4, sound: soft music}
+    - id: pier
+      name: PIER 9
+      look: Old wood, black water and one yellow lamp.
+      dark: Water slaps on wood. A boat bell rings.
+      roads:
+        - {to: road, go: Walk back, minutes: 3, sound: cars}
+        - {to: drain, go: Climb down the ladder, minutes: 7, sound: seagulls}
+  walkers:
+    # Each part of the city has its own danger: the guard on the bridge, the drone on the roofs, the
+    # collector around the station, and steam in the tunnels. Neighbours need rounds of different lengths
+    # (5 and 4 here), or on some nights they would take turns and never leave a gap.
+    - {id: guard, name: guard, friend: guard_friend, path: [gate, gate, bridge, bridge, bridge]}
+    - {id: drone, name: drone, friend: drone_friend, path: [sign, sign, dishes, dishes, road, dishes]}
+    - {id: bruno, name: collector, friend: bruno_friend, path: [station, station, clinic, clinic]}
+  hazards:
+    - {id: laser, name: laser, period: 3, live: [0]}
+    - {id: steam, name: steam, period: 3, live: [0]}
