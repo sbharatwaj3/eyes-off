@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+from heapq import heappop, heappush
+
 from on_loan.contracts import City, Road, State, World
 from on_loan.data import load
 
@@ -13,6 +16,8 @@ def load_city() -> City:
 
 
 def roads(world: World, state: State) -> list[Road]:
+    if state.practice:
+        return list(world.place(state.place).roads[:1])  # only onward: one idea at a time
     return [r for r in world.place(state.place).roads if r.secret is None or r.secret in state.flags]
 
 
@@ -42,19 +47,24 @@ def danger(world: World, state: State, target: str, hazard: str | None = None) -
     return None
 
 
-def ways_to_goal(world: World, state: State) -> dict[str, tuple[int, Road]]:
-    """place -> (minutes to the goal, the road to take), over roads that are open now."""
-    best: dict[str, tuple[int, Road]] = {}
-    left = {world.goal: 0}
+def best_step(world: World, state: State) -> str | None:
+    """The first step of the quickest way to the goal on which nothing catches you: a place, or "stay".
+
+    Looks ahead in time as well as in space. Only stepping aside can lead in circles for ever.
+    """
+    left: list[tuple[int, int, str, str | None]] = [(0, state.turn, state.place, None)]
+    done = set()
     while left:
-        here = min(left, key=left.get)
-        minutes = left.pop(here)
-        for place in world.places:
-            for road in place.roads:
-                usable = is_open(road, state.flags) and (road.secret is None or road.secret in state.flags)
-                total = minutes + road.minutes
-                if road.to == here and usable and place.id != world.goal:
-                    if total < best.get(place.id, (10**6,))[0]:
-                        best[place.id] = (total, road)
-                        left[place.id] = total
-    return best
+        minutes, turn, place, step = heappop(left)
+        if place == world.goal:
+            return step
+        if (turn, place) in done or minutes > 120:
+            continue
+        done.add((turn, place))
+        now = replace(state, turn=turn, place=place)
+        if not danger(world, now, place):
+            heappush(left, (minutes + 1, turn + 1, place, step or "stay"))
+        for road in roads(world, now):
+            if is_open(road, state.flags) and not danger(world, now, road.to, road.hazard):
+                heappush(left, (minutes + road.minutes, turn + 1, road.to, step or road.to))
+    return None

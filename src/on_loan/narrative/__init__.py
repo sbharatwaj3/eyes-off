@@ -7,8 +7,8 @@ from functools import cache
 
 from on_loan.contracts import BLIND, CLEAR, Line, Option, Scene, State, Story, World
 from on_loan.data import load
-from on_loan.implants import eyes, knows_danger, knows_names
-from on_loan.world import danger, ways_to_goal
+from on_loan.implants import eyes, knows_danger, road_choices
+from on_loan.world import best_step, danger
 
 from .ledger import Ledger
 
@@ -68,42 +68,34 @@ def can_talk(scene: Scene, state: State) -> bool:
 
 
 def lesson(story: Story, world: World, state: State) -> str:
-    coming = danger(world, state, state.place)
     key = state.place
     if key == "street" and not danger(world, state, "corner"):
         key = "street_clear"
-    elif key == "corner" and coming:
-        key = "corner_run"
     elif key == "corner" and knows_danger(state):
         key = "corner_wait" if danger(world, state, "shop") else "corner_clear"
     return story.lessons[key]
 
 
 def hint(story: Story, world: World, state: State) -> str:
-    """What Tiko says when you ask. Always one thing to do, and never a secret you could not know."""
+    """What Tiko says when you ask: one line to pick, by the words that are on the screen."""
+    if state.scenes:
+        return story.lessons["talking"]
     if state.practice:
         return lesson(story, world, state)
     tip = next((t.text for t in story.tips if t.at == state.place and fits(t.when, facts(state))), "")
-    ways = ways_to_goal(world, state)
-    if state.place not in ways:
+    step = best_step(world, state)
+    if step is None:
         return "You're there! Talk to Sable."
-    road = ways[state.place][1]
-    if knows_names(state):
-        way = f'Pick "{road.go} to {world.place(road.to).name}". That is a good way to PIER 9.'
+    labels = {c.action: c.label for c in road_choices(world, state)}
+    coming = danger(world, state, state.place)
+    if not knows_danger(state) and not coming:
+        say = f'You can\'t see danger now. Pick "{labels["stay"]}". Then ask me again.'
+    elif step == "stay":
+        say = f'The way you need is not safe yet. Pick "{labels["stay"]}". Then ask me again.'
+    elif coming:
+        say = f'Someone is coming right at you! Quick, pick "{labels[f"go:{step}"]}".'
     else:
-        way = f'Pick "{road.go}", where you hear {road.sound}. That is a good way to PIER 9.'
-    here = danger(world, state, state.place)
-    if not knows_danger(state):
-        if here:
-            say = "Someone is coming right at you! Go somewhere else, quick!"
-        else:
-            say = f"You can't see danger, so stop and listen first. {way}"
-    elif not danger(world, state, road.to, road.hazard):
-        say = way
-    elif here:
-        say = f"It's not safe to stay here. Pick any road that says SAFE. Later: {way}"
-    else:
-        say = f"Wait here a minute until it says SAFE. {way}"
+        say = f'Pick "{labels[f"go:{step}"]}". That is a good way to PIER 9.'
     return f"{say}\n\n{tip}" if tip else say
 
 

@@ -54,7 +54,10 @@ def road_choices(world: World, state: State) -> list[Choice]:
         return choices  # the very first list has one line in it
     # Even in the dark you hear someone who is coming straight at you.
     coming = danger(world, state, state.place) or ""
-    label = "Stay here and wait" if knows_danger(state) else "Stop and listen"
+    if eyes(state) != BLIND or "heat" in state.flags:
+        label = "Stay here and wait"
+    else:
+        label = "Listen again" if knows_danger(state) else "Stop and listen"
     cost = "" if state.practice else "1 min"
     return [*choices, Choice("stay", label, cost, "DANGER" if coming else "SAFE", coming)]
 

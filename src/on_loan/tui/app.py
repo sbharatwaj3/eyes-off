@@ -76,12 +76,14 @@ class Page(ModalScreen[object]):
         *ARROWS,
         *NUMBERS,
         Binding("escape", "leave", show=False),
+        Binding("h,H", "hint", show=False),
         Binding("q,Q", "app.leave", show=False),
     ]
     AUTO_FOCUS = "Pick"
 
-    def __init__(self, title: str, text: str | Content, *picks: Pick, picture: str = "", can_leave=True):
+    def __init__(self, title: str, text: str | Content, *picks: Pick, picture="", can_leave=True, hint=""):
         super().__init__()
+        self.hint = hint
         self.heading, self.text, self.picks, self.picture = title, text, picks, picture
         self.can_leave = can_leave
         self.opened = monotonic()
@@ -104,6 +106,10 @@ class Page(ModalScreen[object]):
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         self.close(event.button.result)
+
+    def action_hint(self) -> None:
+        if self.hint:
+            self.app.push_screen(Page("TIKO SAYS", self.hint, Pick("OK")))
 
     def action_leave(self) -> None:
         if self.can_leave:
@@ -241,7 +247,14 @@ class GameScreen(Screen[None]):
                 pick.offer(choices[number - 1], number)
                 pick.refresh(layout=True)
         if choices and not (keep_focus and isinstance(self.focused, Pick) and self.focused.display):
-            picks[0].focus()
+            picks[self.first_pick()].focus()
+
+    def first_pick(self) -> int:
+        """The line that is bright first: the first road if it is SAFE, else waiting, else any SAFE line."""
+        choices = self.view.choices
+        stay = [i for i, choice in enumerate(choices) if choice.action == "stay"]
+        safe = [i for i, choice in enumerate(choices) if choice.status == "SAFE"]
+        return next((i for i in (0, *stay, *safe) if i in safe), 0)
 
     def on_screen_resume(self) -> None:
         self.shown = monotonic()
@@ -268,7 +281,8 @@ class GameScreen(Screen[None]):
                 pick.offer(choice, number)
                 picks.append(pick)
             self.app.push_screen(
-                Page(view.scene.title, view.scene.text, *picks, can_leave=False), self.answer
+                Page(view.scene.title, view.scene.text, *picks, can_leave=False, hint=self.session.hint()),
+                self.answer,
             )
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
@@ -287,10 +301,6 @@ class GameScreen(Screen[None]):
         if new_problem:
             self.not_saved()
         self.show()
-        if action == "stay":  # often picked twice in a row
-            for pick in self.query(Pick):
-                if pick.display and pick.result == "stay":
-                    pick.focus()
         self.next_page()  # does nothing while a page is still closing: resuming calls it again
 
     def action_hint(self) -> None:

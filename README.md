@@ -2,7 +2,7 @@
 
 A choose-your-own-adventure sneaking game for the terminal. The screen is your eyesight, and the rent on your eyes is late.
 
-In this city nobody owns their eyes. They rent them from a company called VEX. Tonight you take one job: bring one box to Pier 9 before 4:00. Three ways across the city, 20 endings, and everyone you meet remembers what you did.
+In this city nobody owns their eyes. They rent them from a company called VEX. Tonight you take one job: bring one box to Pier 9 in 75 minutes. Three ways across the city, 20 endings, and everyone you meet remembers what you did.
 
 You need no instructions. The game starts with a short practice, and a friend tells you everything on the way.
 

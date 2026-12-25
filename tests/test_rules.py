@@ -10,7 +10,7 @@ from on_loan.data import load
 from on_loan.engine import Game
 from on_loan.implants import eyes, look_at_map, road_choices
 from on_loan.narrative import Ledger, hint, load_story
-from on_loan.world import danger, is_open, load_city, roads, ways_to_goal
+from on_loan.world import best_step, danger, is_open, load_city, roads
 
 NIGHT = load_city().night
 IDS = [w.id for w in NIGHT.walkers] + [h.id for h in NIGHT.hazards]
@@ -72,7 +72,7 @@ def test_every_route_works_on_every_night(name):
 
 
 def careful(game, limit=100):
-    """Only what is on the screen: take the way Tiko names when it says SAFE, else wait or step aside."""
+    """Do exactly what Tiko says, line by line. Say no to every offer."""
     for _ in range(limit):
         view = game.view()
         if view.ending:
@@ -83,17 +83,9 @@ def careful(game, limit=100):
             wanted += ("pick:no", "pick:leave", "pick:silent", "pick:give")
             game.act(next(a for a in wanted if a in listed))
             continue
-        named = re.search(r'Pick "(.+?)"', game.hint())
-        go = next(c for c in view.choices if not named or c.label.startswith(named[1]))
-        stay = next(c for c in view.choices if c.action == "stay")
-        safe = [c for c in view.choices if c.action.startswith("go:") and c.status == "SAFE"]
-        unknown = [c for c in view.choices if c.status == "?"]
-        if go.status == "SAFE":
-            game.act(go.action)
-        elif stay.status == "SAFE":
-            game.act("stay")
-        else:
-            game.act((safe or unknown)[0].action)
+        named = re.findall(r'[Pp]ick "(.+?)"', game.hint())
+        assert len(named) == 1, game.hint()
+        game.act(next(c.action for c in view.choices if c.label == named[0]))
     raise AssertionError("never arrived")
 
 
@@ -121,7 +113,7 @@ def test_nobody_gets_stuck(player, part):
                 ends.add(view.ending.title)
                 break
             picks = [c.action for c in view.choices if c.enabled]
-            assert picks and (view.scene or game.hint())
+            assert picks and game.hint()
             game.act(rng.choice(picks))
         else:
             raise AssertionError(f"night {seed} never ended")
@@ -206,7 +198,7 @@ def test_the_warm_hole_is_a_secret():
     assert "secret" not in hint(load_story(), NIGHT, night("tunnel")).lower()
     warm = night("tunnel", flags=frozenset({"heat"}))
     assert "drain" in {r.to for r in roads(NIGHT, warm)}
-    assert ways_to_goal(NIGHT, warm)["tunnel"][1].to == "drain"
+    assert best_step(NIGHT, warm) == "drain"
 
 
 def test_ads_never_cover_what_you_need():

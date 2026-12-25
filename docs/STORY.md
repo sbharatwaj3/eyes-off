@@ -26,7 +26,7 @@ In a city where everyone rents their eyes from a company called VEX, a runner ta
 
 **The practice.** Home to the shop, with Tiko in your ear. One idea per step: pick a line, wait for danger to pass, listen when you can't see. Being caught here costs nothing.
 
-**The job.** Sable asks you to bring a box to Pier 9 before 4:00 and not to open it. You can ask. You can say no.
+**The job.** Sable asks you to bring a box to Pier 9 in 75 minutes and not to open it. You can ask. You can say no.
 
 **The night.** 75 minutes, three ways across the city:
 

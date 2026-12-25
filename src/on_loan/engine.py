@@ -97,7 +97,7 @@ class Game:
                         for part in (
                             f"${o.money}" if o.money else "",
                             f"{o.minutes} min" if o.minutes else "",
-                            "you owe a promise" if o.promise else "",
+                            "a promise" if o.promise else "",
                         )
                         if part
                     ),
@@ -237,7 +237,7 @@ class Game:
         s = replace(s, turn=turn, news="")
         if by and s.practice:
             self.state = s
-            return [Card("CAUGHT!", self.story.lessons["caught"])]
+            return [Card("CAUGHT!", self.story.lessons["caught_dark" if eyes(s) == BLIND else "caught"])]
         if by:
             self.state = replace(s, minutes=s.minutes + city.CAUGHT_MINUTES, caught=s.caught + 1)
             if self.state.caught >= 2:
@@ -310,7 +310,9 @@ class Game:
         cards = [Card(scene.who, option.reply, option.now or "")] if option.reply else []
         if "job" in option.gives:
             self.state = self._nightfall(s.flags)
-            cards.append(Card("HOW TO PLAY", self.story.how_to_play))
+            if not self.setup["practice"]:
+                cards.append(Card("HOW TO PLAY", self.story.how_to_play))
+            cards.append(Card("TIKO", self.story.lessons["night"]))
         if key == "vex_call" and not option.again and eyes(s) == BLURRY:
             cards.append(Card("BLURRY EYES", self.story.eyes["blurry"]))
         return cards

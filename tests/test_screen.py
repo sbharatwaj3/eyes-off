@@ -79,7 +79,7 @@ async def test_the_very_first_game(host, size):
         fits_on_screen(app)
         await pick(pilot, "Stop and listen")
         assert "DANGER guard" in text(app)
-        await pick(pilot, "Stay here")
+        await pick(pilot, "Listen again")
         await pick(pilot, "Walk on")
         assert "SABLE" in text(app)
         await pick(pilot, "What's in the box")
@@ -87,7 +87,8 @@ async def test_the_very_first_game(host, size):
         await press(pilot, "enter")
         await pick(pilot, "I'll do it")
         await press(pilot, "enter")
-        assert "HOW TO PLAY" in text(app)
+        assert "COLLECTOR" in text(app) and "TIKO" in text(app)
+        fits_on_screen(app)
         await press(pilot, "enter")
         assert "TIME LEFT 75 min" in text(app) and "SHOP" in text(app)
         fits_on_screen(app)
@@ -180,7 +181,7 @@ async def test_help_and_numbers(host):
         await pilot.pause()
         app.start(lambda: host.new(practice=False, blind=False))
         await pilot.pause()
-        await press(pilot, "1", "1", "1")
+        await press(pilot, "1", "1", "1", "1")
         assert isinstance(app.screen, tui.GameScreen)
         await press(pilot, "h")
         assert "TIKO SAYS" in text(app) and "STATION" in text(app)
@@ -213,7 +214,7 @@ async def test_a_double_tap_never_walks(host, monkeypatch, words):
         app.start(lambda: host.new(practice=False, blind=False))
         await pilot.pause()
         if words == "Stay here":
-            await press(pilot, "1", "1", "1")
+            await press(pilot, "1", "1", "1", "1")
         while words not in app.focused.label.plain:
             await press(pilot, "down")
         monkeypatch.setattr(tui, "READING_SECONDS", 0)
@@ -221,6 +222,36 @@ async def test_a_double_tap_never_walks(host, monkeypatch, words):
         monkeypatch.setattr(tui, "READING_SECONDS", 1000)
         await press(pilot, "enter", "enter", "1")
         assert app.screen_stack[-1 if words == "Stay here" else 1].session.state.place == "shop"
+
+
+async def test_only_pressing_enter_never_gets_you_caught(host):
+    """The bright line is never DANGER while something SAFE is there, from the title to the first ending."""
+    app = OnLoanApp(host)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        for _ in range(120):
+            await pilot.press("enter")
+            await pilot.pause()
+            if isinstance(app.screen, tui.EndingScreen):
+                break
+            if isinstance(app.screen, tui.GameScreen):
+                view = app.screen.view
+                assert view.lives == 2
+                line = next((c for c in view.choices if c.action == app.focused.result), None)
+                assert line is None or view.scene or line.status == "SAFE"
+        assert app.screen_stack[1].session.state.minutes > 10
+
+
+async def test_help_during_a_conversation(host):
+    app = OnLoanApp(host)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        app.start(lambda: host.new(practice=False, blind=False))
+        await pilot.pause()
+        await press(pilot, "h")
+        assert "no wrong answer" in text(app)
+        await press(pilot, "enter")
+        assert "SABLE" in text(app)
 
 
 async def test_last_chance_is_always_in_view(host):
@@ -314,7 +345,7 @@ async def test_resizing(host):
         await pilot.pause()
         app.start(lambda: host.new(practice=False, blind=False))
         await pilot.pause()
-        await press(pilot, "1", "1", "1")
+        await press(pilot, "1", "1", "1", "1")
         small = text(app)
         for size in ((140, 40), (60, 20), (100, 24), (80, 24)):
             await pilot.resize_terminal(*size)
@@ -335,7 +366,7 @@ async def test_quitting_asks_only_when_the_save_failed(host, monkeypatch):
             raise HostError("The disk is full.")
 
         monkeypatch.setattr(host.ledger, "save", broken)
-        await press(pilot, "1", "1", "1")
+        await press(pilot, "1", "1", "1", "1")
         assert "NOT SAVED" in text(app)
         await press(pilot, "enter", "q")
         assert "this night is lost" in text(app)

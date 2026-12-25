@@ -48,7 +48,11 @@ practice:
       roads:
         - {to: shop, go: Walk back, minutes: 1, sound: a door bell}
   walkers:
-    - {id: guard, name: guard, path: [park, shop, corner, shop, shop, shop, park]}
+    # Steps on to the corner once, and then goes away for good (or for longer than anyone practices).
+    - id: guard
+      name: guard
+      path: [park, shop, corner, shop, shop, shop, park, park, park, park, park, park, park, park, park, park,
+             park, park, park, park, park, park, park, park, park, park, park, park, park, park, park, park]
 
 night:
   start: shop
@@ -189,7 +193,7 @@ night:
     # collector around the station, and steam in the tunnels. Neighbours need rounds of different lengths
     # (5 and 4 here), or on some nights they would take turns and never leave a gap.
     - {id: guard, name: guard, friend: guard_friend, path: [gate, gate, bridge, bridge, bridge]}
-    - {id: drone, name: drone, friend: drone_friend, path: [sign, sign, dishes, dishes, road, dishes]}
+    - {id: drone, name: big drone, friend: drone_friend, path: [sign, sign, dishes, dishes, road, dishes]}
     - {id: bruno, name: collector, friend: bruno_friend, path: [station, station, clinic, clinic]}
   hazards:
     - {id: laser, name: laser, period: 3, live: [0]}

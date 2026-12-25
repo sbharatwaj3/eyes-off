@@ -4,7 +4,7 @@
 # A choice disappears once it has nothing new to give (unless it says `repeat`). `again` keeps the conversation open after it.
 # docs/STORY.md explains who everyone is and how the choices lead to the endings.
 
-revision: "two-silver-eyes-2"
+revision: "two-silver-eyes-3"
 
 intro:
   - title: THE CITY
@@ -37,19 +37,27 @@ lessons:
   home: |-
     TIKO: "First thing! See the list at the bottom? That is everything you can do. Press ENTER to pick the bright one."
   street: |-
-    TIKO: "Wait! See GUARD on the map? His arrow points at the CORNER, so that road says DANGER. He takes one step each time you do something. Press the DOWN arrow, pick STAY HERE, and let him pass."
+    TIKO: "Wait! See GUARD on the map? His arrow points at the CORNER, so that road says DANGER. He takes one step each time you do something. So let him pass: pick STAY HERE. The up and down arrows change your pick."
   street_clear: |-
     TIKO: "Now the road says SAFE. If he is at the CORNER, that's OK: see his arrow? He is leaving. Go!"
   corner: |-
     TIKO: "Hey, your eyes went off! That's just VEX. It does that to scare people who have not paid yet. Don't panic. You still have ears. The road says ? because you can't see it. Pick STOP AND LISTEN."
   corner_wait: |-
-    TIKO: "Good ears! You heard the guard, so now the road says DANGER. Listen one more time and let him leave."
+    TIKO: "Good ears! You heard the guard, so now the road says DANGER. Pick LISTEN AGAIN and let him leave."
   corner_clear: |-
     TIKO: "It says SAFE! That's the whole trick. Can't see? Listen first. Then walk."
-  corner_run: |-
-    TIKO: "He's coming to YOU! Staying is DANGER now. Walk back, quick!"
   caught: |-
     TIKO: "Oops! He got you. This is just practice, so it's fine. Tonight you can only be caught ONE time. The second time, it's over. So never pick DANGER."
+  caught_dark: |-
+    TIKO: "Oops! The guard was right there. A ? means you don't know, so STOP AND LISTEN before you walk. This is just practice. Tonight you can only be caught ONE time."
+  night: |-
+    TIKO: "OK, this is the real thing! Three things on your map can catch you. The GUARD is on the bridge. The BIG DRONE is over the roofs. And the COLLECTOR is near the station. He takes people's eyes back for VEX.
+
+    An arrow shows where they go next. The little numbers show where each line in your list goes.
+
+    Lost? Press H and I'll tell you what to do."
+  talking: |-
+    TIKO: "There is no wrong answer! Pick what YOU want to do. If it costs something, you see it on the right. And don't worry, nobody can catch you while you talk."
 
 how_to_play: |-
   1. Take the box to PIER 9 before your time runs out.
@@ -81,7 +89,7 @@ things:
 # Shown when your eyes change.
 eyes:
   blurry: |-
-    Your eyes are BLURRY. You can't read the names of places now. Read the sounds instead! If a road goes toward birds, what place could that be?
+    Your eyes are BLURRY. The names of places are hidden now. But every road tells you what you HEAR there. If you get lost, press H.
   dark: |-
     Your eyes are OFF. It is just like the practice. You can't see danger, so every road says ?. STOP AND LISTEN before you walk.
 
@@ -99,11 +107,11 @@ scenes:
     text: |-
       The screen lights up. A woman in dark glasses looks a little to the left of you.
 
-      "Are you the runner? Good. Take this box to PIER 9. Be there before 4:00. Please don't open it. I will pay you $600."
+      "Are you the runner? Good. Take this box to PIER 9. You have 75 minutes. Please don't open it. I will pay you $600."
     texts:
       - when: [asked_sable]
         text: |-
-          "So, will you take it to PIER 9 before 4:00?"
+          "So, will you take it to PIER 9 for me?"
     options:
       - id: "yes"
         say: I'll do it.
@@ -217,7 +225,7 @@ scenes:
         gives: [gate_open, owes_marrow]
         reply: |-
           "I'll call you," says Marrow, and she writes your name in her book. The gate slides open.
-        now: The bridge is OPEN. You owe Marrow a promise.
+        now: The bridge is OPEN. You owe Marrow a promise. One is fine, but don't promise too much!
       - id: leave
         say: Not now.
 
@@ -303,7 +311,7 @@ scenes:
           She puts her ear on the lid. "Two tiny motors," she says. "Left, right. Left, right. There is a pair of EYES in here. And they are awake."
         now: Now you know what is in the box.
       - id: heat
-        say: Get Heat Glasses.
+        say: Can you help me see danger in the dark?
         promise: true
         gives: [heat]
         again: true
@@ -408,8 +416,8 @@ scenes:
         minutes: 3
         gives: [drone_friend]
         reply: |-
-          It flies around your head three times. "BEEP!" Then it goes to tell its friend about you.
-        now: The drone will not catch you any more.
+          It flies around your head three times. "BEEP!" Then it goes to tell its big sister about you.
+        now: The BIG DRONE will not catch you any more.
       - id: radio
         say: Take its radio. Then it can't call for help.
         minutes: 1
@@ -678,7 +686,7 @@ endings:
     title: You Stayed Home
     hint: What if you just say no?
     text: |-
-      You go home and make some soup. It is good soup. At 4:00 your eyes go off, and you finish it in the dark.
+      You go home and make some soup. It is good soup. Then your eyes go off, and you finish it in the dark.
 
       Somewhere out there, a box is still waiting for someone.
   - id: caught_truth
@@ -778,7 +786,7 @@ endings:
     text: |-
       "WHERE is my box?" says VEX. You wave at the sky with both hands, and you give the box to Sable. She laughs for the first time all night.
 
-      You ran all night on VEX's own free eyes! They go off at 4:01. But you have $600, and a very good story.
+      You ran all night on VEX's own free eyes! They go off one minute later. But you have $600, and a very good story.
   - id: partners
     when: [partners]
     title: Partners
