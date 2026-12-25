@@ -11,8 +11,8 @@ You need no instructions. The game starts with a short practice, and a friend te
 You need [uv](https://docs.astral.sh/uv/). It uses a Python 3.12 or newer that you already have, or downloads one.
 
 ```
-git clone https://github.com/sbharatwaj3/eyes-on-loan
-cd eyes-on-loan
+git clone https://github.com/sbharatwaj3/eyes-off
+cd eyes-off
 uv tool install --editable .
 eyesoff
 ```
