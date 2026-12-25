@@ -82,9 +82,9 @@ class Outcome:
 @dataclass(frozen=True)
 class Title:
     can_continue: bool
-    played: bool  # has finished the practice before
+    played: bool  # knows the practice already
     endings: tuple[tuple[str, str, bool], ...]  # title, hint, found
-    note: str = ""
+    note: str = ""  # why a save that is there cannot be opened
 
 
 class HostError(Exception):

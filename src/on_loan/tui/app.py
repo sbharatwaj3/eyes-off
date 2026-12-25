@@ -60,8 +60,8 @@ PICTURES = (
 )
 
 ARROWS = [
-    Binding("up", "app.focus_previous", show=False, priority=True),
-    Binding("down", "app.focus_next", show=False, priority=True),
+    Binding("up", "app.move(-1)", show=False, priority=True),
+    Binding("down", "app.move(1)", show=False, priority=True),
     Binding("pageup", "app.page(-1)", show=False, priority=True),
     Binding("pagedown", "app.page(1)", show=False, priority=True),
 ]
@@ -72,7 +72,12 @@ class Page(ModalScreen[object]):
     """A box with something to read and one or more lines to pick. Closes with the picked result."""
 
     COMPONENT_CLASSES = INK
-    BINDINGS = [*ARROWS, *NUMBERS, Binding("escape", "leave", show=False)]
+    BINDINGS = [
+        *ARROWS,
+        *NUMBERS,
+        Binding("escape", "leave", show=False),
+        Binding("q,Q", "app.leave", show=False),
+    ]
     AUTO_FOCUS = "Pick"
 
     def __init__(self, title: str, text: str | Content, *picks: Pick, picture: str = "", can_leave=True):
@@ -84,13 +89,18 @@ class Page(ModalScreen[object]):
     def compose(self) -> ComposeResult:
         with Vertical(id="page") as box:
             box.border_title = Content(f" {self.heading} ")
-            if len(self.picks) > 1:
-                box.border_subtitle = Content(" ▲ ▼ to choose, ENTER to pick ")
             with VerticalScroll(classes="body", can_focus=False):
                 if self.picture:
                     yield Static(Content(self.picture), classes="picture")
                 yield Static(self.text if isinstance(self.text, Content) else Content(self.text))
-            yield from self.picks
+            with VerticalScroll(classes="picks", can_focus=False):
+                yield from self.picks
+
+    def on_mount(self) -> None:
+        self.call_after_refresh(show_keys, self, len(self.picks))
+
+    def on_resize(self) -> None:
+        self.call_after_refresh(show_keys, self, len(self.picks))
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         self.close(event.button.result)
@@ -103,6 +113,14 @@ class Page(ModalScreen[object]):
         # A second key press can arrive after this page has gone: it must not close the one below.
         if self.app.screen is self and monotonic() - self.opened >= READING_SECONDS:
             self.dismiss(result)
+
+
+def show_keys(screen: Screen, picks: int) -> None:
+    """Under the box: which keys do something here."""
+    more = any(body.max_scroll_y for body in screen.query(".body"))
+    keys = " ▼ there is more to read " if more else " ▲ ▼ to choose, ENTER to pick " if picks > 1 else ""
+    for box in screen.query("#page"):
+        box.border_subtitle = Content(keys)
 
 
 def card_page(card: Card, picture: str = "", button: str = "OK") -> Page:
@@ -175,7 +193,7 @@ class GameScreen(Screen[None]):
         super().__init__()
         self.session = session
         self.view = session.view()
-        self.busy = False
+        self.shown = monotonic()
         self.cards: list[Card] = []  # still to be read
 
     def compose(self) -> ComposeResult:
@@ -191,6 +209,8 @@ class GameScreen(Screen[None]):
 
     def on_mount(self) -> None:
         self.show()
+        if self.view.save_problem:
+            self.not_saved()
 
     def on_resize(self) -> None:
         self.show(keep_focus=True)
@@ -224,9 +244,13 @@ class GameScreen(Screen[None]):
             picks[0].focus()
 
     def on_screen_resume(self) -> None:
+        self.shown = monotonic()
         self.next_page()
 
     # --- playing
+
+    def not_saved(self) -> None:
+        self.cards.append(Card("NOT SAVED", f"{self.view.save_problem}\n\nYou can still play on."))
 
     def next_page(self) -> None:
         """Show what is waiting, one page at a time: cards, then the open conversation or the end."""
@@ -248,25 +272,26 @@ class GameScreen(Screen[None]):
             )
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
-        if not self.busy:  # a key that came before the new list was on screen
+        # A second tap of the same key was meant for the last list, and here it could walk into DANGER.
+        if monotonic() - self.shown >= READING_SECONDS:
             self.answer(event.button.result)
 
     def answer(self, action: object) -> None:
         if not isinstance(action, str):
             return
-        self.busy = True
-        self.call_after_refresh(self.ready)
+        self.shown = monotonic()
         outcome = self.session.act(action)
         new_problem = outcome.view.save_problem and not self.view.save_problem
         self.view = outcome.view
         self.cards += outcome.cards
         if new_problem:
-            self.cards.append(Card("NOT SAVED", f"{outcome.view.save_problem}\n\nYou can still play on."))
+            self.not_saved()
         self.show()
+        if action == "stay":  # often picked twice in a row
+            for pick in self.query(Pick):
+                if pick.display and pick.result == "stay":
+                    pick.focus()
         self.next_page()  # does nothing while a page is still closing: resuming calls it again
-
-    def ready(self) -> None:
-        self.busy = False
 
     def action_hint(self) -> None:
         self.app.push_screen(Page("TIKO SAYS", self.session.hint(), Pick("OK")))
@@ -292,18 +317,18 @@ def status_line(view: View) -> Content:
     parts: list = [" EYES ", (word, ink)]
     if view.practice:
         return Content.assemble(" PRACTICE     ", *parts)
+    if view.lives < 2:  # first, so that a narrow window never cuts it off
+        parts = [("LAST CHANCE!", ".warn"), " ", *parts]
     if view.eyes_minutes is not None:
         left = view.eyes_minutes
-        parts.append(f" ({left} min left)" if view.eyes == CLEAR else f" (OFF in {left} min)")
+        parts.append(f" ({left} left)" if view.eyes == CLEAR else f" (OFF in {left})")
     parts += [
-        "     TIME LEFT ",
+        "  TIME LEFT ",
         (f"{view.minutes_left} min", ".warn" if view.minutes_left <= 15 else ".emph"),
     ]
-    parts += ["     MONEY ", (f"${view.money}", ".emph")]
+    parts += ["  MONEY ", (f"${view.money}", ".emph")]
     if view.promises:
-        parts += ["     PROMISES ", (str(view.promises), ".emph")]
-    if view.lives < 2:
-        parts += ["     ", ("LAST CHANCE!", ".warn")]
+        parts += ["  PROMISES ", (str(view.promises), ".emph")]
     return Content.assemble(*parts)
 
 
@@ -333,6 +358,12 @@ class EndingScreen(Screen[None]):
                 yield Pick("Go back in time and choose differently", "back")
             yield Pick("Start a new night", "new")
             yield Pick("Back to the title", "title")
+
+    def on_mount(self) -> None:
+        self.call_after_refresh(show_keys, self, 3)
+
+    def on_resize(self) -> None:
+        self.call_after_refresh(show_keys, self, 3)
 
     def on_button_pressed(self, event: Button.Pressed) -> None:
         if self.app.screen is not self or monotonic() - self.opened < READING_SECONDS:
@@ -425,6 +456,16 @@ class OnLoanApp(App[None]):
                     else None
                 ),
             )
+        elif info.note:
+            self.push_screen(
+                Page(
+                    "START A NEW GAME?",
+                    f"{info.note}\n\nIf you start a new night, that saved game is gone.",
+                    Pick("No, leave it"),
+                    Pick("Start a new night", "again"),
+                ),
+                lambda pick: self.choose_start(info.played) if pick else None,
+            )
         else:
             self.choose_start(info.played)
 
@@ -457,7 +498,7 @@ class OnLoanApp(App[None]):
 
         def turn(number: int) -> Callable[[object], None]:
             def then(result: object) -> None:
-                if result == "skip" or number == len(pages):
+                if number == len(pages):
                     self.start(lambda: self.host.new(practice=True, blind=False))
                 elif result:
                     picks = [Pick("Next", "next") if number + 1 < len(pages) else Pick("Let's go!", "next")]
@@ -488,6 +529,18 @@ class OnLoanApp(App[None]):
         if number <= len(picks) and not picks[number - 1].disabled:
             picks[number - 1].press()
 
+    def action_move(self, step: int) -> None:
+        """Down reads on to the end of the text and only then moves to the next line. Up is the reverse."""
+        picks = [p for p in self.screen.query(Pick) if p.display and not p.disabled]
+        body = next(iter(self.screen.query(".body")), None)
+        at = picks.index(self.focused) if self.focused in picks else -1
+        if body and step > 0 and body.scroll_offset.y < body.max_scroll_y:
+            body.scroll_relative(y=2, animate=False)
+        elif body and step < 0 and at <= 0 and body.scroll_offset.y > 0:
+            body.scroll_relative(y=-2, animate=False)
+        elif picks:
+            picks[(at + step) % len(picks)].focus()
+
     def action_page(self, pages: int) -> None:
         for body in self.screen.query(".body, #story"):
             body.scroll_relative(y=pages * max(body.size.height - 1, 1), animate=False)
@@ -498,9 +551,11 @@ class OnLoanApp(App[None]):
         if game is None or not game.view.save_problem:
             self.exit()
             return
+        if isinstance(self.screen, Page) and self.screen.heading == "QUIT?":
+            return  # already asking
         self.push_screen(
             Page(
-                "NOT SAVED",
+                "QUIT?",
                 f"{game.view.save_problem}\n\nIf you quit now, this night is lost.",
                 Pick("Stay"),
                 Pick("Quit", "quit"),

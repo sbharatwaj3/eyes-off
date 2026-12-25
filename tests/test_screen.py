@@ -168,7 +168,7 @@ async def test_endings_list(host):
     app = OnLoanApp(host)
     async with app.run_test(size=(80, 24)) as pilot:
         await pilot.pause()
-        await pick(pilot, "Endings: 1 of 18")
+        await pick(pilot, "Endings: 1 of 20")
         assert "You Stayed Home" in text(app) and "Too Late" not in text(app)
         assert "Take all the time you want" in text(app)
         fits_on_screen(app)
@@ -204,6 +204,110 @@ async def test_a_quick_second_enter_does_not_skip_a_page(host, monkeypatch):
         assert "THE CITY" not in text(app) and "comes from one company" in text(app)
 
 
+@pytest.mark.parametrize("words", ["I'll do it", "Stay here"])
+async def test_a_double_tap_never_walks(host, monkeypatch, words):
+    """The second tap would land on the first road of the new list."""
+    app = OnLoanApp(host)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        app.start(lambda: host.new(practice=False, blind=False))
+        await pilot.pause()
+        if words == "Stay here":
+            await press(pilot, "1", "1", "1")
+        while words not in app.focused.label.plain:
+            await press(pilot, "down")
+        monkeypatch.setattr(tui, "READING_SECONDS", 0)
+        await pilot.press("enter")
+        monkeypatch.setattr(tui, "READING_SECONDS", 1000)
+        await press(pilot, "enter", "enter", "1")
+        assert app.screen_stack[-1 if words == "Stay here" else 1].session.state.place == "shop"
+
+
+async def test_last_chance_is_always_in_view(host):
+    from dataclasses import replace
+
+    app = OnLoanApp(host)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        game = host.new(practice=False, blind=False)
+        game.act("pick:yes")
+        game.state = replace(game.state, caught=1, promises=3, late_since=0, minutes=1)
+        app.start(lambda: game)
+        await pilot.pause()
+        await pilot.pause()
+        line = text(app).split("\n")[0]
+        assert "LAST CHANCE!" in line and "OFF in 23" in line and "PROMISES 3" in line
+
+
+async def test_down_reads_long_pages_to_the_end(host):
+    app = OnLoanApp(host)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        await pick(pilot, "Endings")
+        assert "more to read" in text(app)
+        await press(pilot, *["down"] * 12)
+        body = app.screen.query_one(".body")
+        assert body.scroll_offset.y == body.max_scroll_y > 0
+        await press(pilot, *["up"] * 12)
+        assert body.scroll_offset.y == 0
+
+
+async def test_going_back_with_a_very_long_list(host):
+    points = [Pick(f"choice {n}", n) for n in range(30)]
+    chosen = []
+    app = OnLoanApp(host)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        app.push_screen(tui.Page("GO BACK TO...", "Pick a choice.", *points), chosen.append)
+        await pilot.pause()
+        await press(pilot, *["down"] * 25)
+        await pilot.pause(0.3)
+        assert "choice 25" in text(app)
+        await press(pilot, "enter")
+        assert chosen == [25]
+
+
+async def test_a_save_that_cannot_be_opened_is_not_thrown_away_silently(host):
+    host.ledger.save("x", {"revision": host.story.revision, "seed": 1, "actions": []})
+    with host.ledger._transaction() as db:
+        db.execute("UPDATE on_loan_checkpoint SET snapshot_json = '{\"checkpoint_version\": 99}'")
+    app = OnLoanApp(host)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        assert "newer version" in text(app)
+        await pick(pilot, "Play")
+        assert "that saved game is gone" in text(app)
+        await pick(pilot, "No, leave it")
+        assert isinstance(app.screen, tui.TitleScreen)
+
+
+@pytest.mark.parametrize("size", [(80, 24), (60, 20)])
+async def test_q_quits_from_anywhere(host, size):
+    app = OnLoanApp(host)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        app.start(lambda: host.new(practice=False, blind=False))
+        await pilot.pause()
+        assert isinstance(app.screen, tui.Page)
+        await pilot.resize_terminal(*size)
+        await pilot.pause()
+        await pilot.pause()
+        await pilot.press("q")
+        await pilot.pause()
+        assert not app.is_running
+
+
+async def test_the_mouse_works(host):
+    app = OnLoanApp(host)
+    async with app.run_test(size=(80, 24)) as pilot:
+        await pilot.pause()
+        play = next(p for p in app.screen.query(Pick) if p.result == "play")
+        await pilot.click(play)
+        await pilot.pause()
+        await pilot.pause()
+        assert "THE CITY" in text(app)
+
+
 async def test_resizing(host):
     app = OnLoanApp(host)
     async with app.run_test(size=(80, 24)) as pilot:
@@ -235,8 +339,15 @@ async def test_quitting_asks_only_when_the_save_failed(host, monkeypatch):
         assert "NOT SAVED" in text(app)
         await press(pilot, "enter", "q")
         assert "this night is lost" in text(app)
+        pages = len(app.screen_stack)
+        await press(pilot, "ctrl+q")
+        assert len(app.screen_stack) == pages
         await press(pilot, "enter")
         assert app.is_running and isinstance(app.screen, tui.GameScreen)
+        await press(pilot, "q", "down")
+        await pilot.press("enter")
+        await pilot.pause()
+        assert not app.is_running
 
 
 @pytest.mark.parametrize("size", SIZES)

@@ -169,6 +169,8 @@ class Story(_Authored):
         known = given | {
             "practice",
             "rent_late",
+            "eyes_off",
+            "everyone_free",
             "eyes_clear",
             "many_promises",
             "caught",

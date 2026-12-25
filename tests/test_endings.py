@@ -53,6 +53,8 @@ ROUTES = {
     ),
     "you_looked": lambda p: open_box(job(p)).to("station", *LOW).say("give"),
     "double_cross": lambda p: job(p).to("station", "clinic").say("yes").to(*LOW[1:]).say("give"),
+    "every_name": lambda p: job(p).to("station", *LOW[:2]).say("take").to(*LOW[2:]).say("names"),
+    "kept_secret": lambda p: job(p).to("station", *LOW).say("ask", "give"),
     "partners": lambda p: job(p).to("station", *LOW).say("ask", "partner"),
     "sailed": lambda p: job(p).to("station", *LOW[:4]).say("take").to("pier").say("sail"),
     "kept": lambda p: job(p).to("station", *LOW).say("keep"),
@@ -60,7 +62,7 @@ ROUTES = {
         job(p).to("station", "gate").meet("marrow").say("pay").to("bridge", "desk").say("give")
     ),
     "hush": lambda p: (
-        job(p).to("station", *LOW[:2]).say("take").to("pipes", "dishes", "road", "desk").say("list")
+        job(p).to("station", *LOW[:2]).say("take").to("pipes", "dishes", "road", "desk").say("list", "yes")
     ),
     "new_eyes": lambda p: open_box(job(p)).to("station", "clinic").say("no", "implant", "yes"),
     "sold": lambda p: roofs(p, "buyer").say("sell"),
@@ -124,6 +126,41 @@ SIDE_STEPS = {
     "tiko is caught too": lambda p: get_caught(
         job(p).to("station", "pigeons").say("no", "come").to("station")
     ),
+    "tiko waves": lambda p: (
+        job(p)
+        .to("station", "pigeons")
+        .say("no", "come")
+        .to("sign", "dishes", "pipes", "drain")
+        .say("take")
+        .to("pier")
+        .say("sail")
+    ),
+    "the boat stays": lambda p: job(p).to("station", *LOW[:4]).say("take").to("pier").say("give"),
+    "biscuit goes home": lambda p: get_caught(
+        job(p).to("station", "pigeons").say("no", "biscuit").to("station")
+    ),
+    "one promise to dr. kestrel": lambda p: (
+        job(p).to("station", "clinic").say("no", "fix").to(*LOW[1:]).say("give")
+    ),
+    "no quiet deal": lambda p: (
+        job(p)
+        .to("station", *LOW[:2])
+        .say("take")
+        .to("pipes", "dishes", "road", "desk")
+        .say("list", "no")
+        .to("road", "pier")
+        .say("give")
+    ),
+    "bruno sleeps late": lambda p: (
+        meet_bruno(open_box(job(p)).to("station"), "leave")
+        .to("pigeons")
+        .meet("tiko")
+        .say("come")
+        .to("sign", "dishes")
+        .say("together")
+        .to("road", "pier")
+        .say("give")
+    ),
     "the list is left": lambda p: job(p).to("station", *LOW[:2]).say("leave").to(*LOW[2:]).say("give"),
     "the list is kept": lambda p: job(p).to("station", *LOW[:2]).say("take").to(*LOW[2:]).say("give"),
 }
@@ -143,12 +180,17 @@ def test_every_ending_is_covered():
 
 def bruno(p, answer):
     """Take the list, go back up, get caught by the collector once and talk to him."""
-    job(p).to("station", *LOW[:2]).say("take").to("clinic").shrug()
+    job(p).to("station", *LOW[:2]).say("take").to("clinic")
+    return meet_bruno(p, answer).to("tunnel", "pipes", "drain", "pier").say("give")
+
+
+def meet_bruno(p, answer):
+    p.shrug()
     while p.state.caught == 0:
         coming = danger(p.game.world, p.state, p.state.place)
         p.do("stay")
         assert coming in (None, "collector")
-    return p.say(answer).to("tunnel", "pipes", "drain", "pier").say("give")
+    return p.say(answer)
 
 
 @pytest.mark.parametrize("seed", range(4))

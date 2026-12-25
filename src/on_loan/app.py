@@ -32,7 +32,8 @@ class LocalHost:
             note = str(error)
         return Title(
             can_continue=saved is not None,
-            played=any(e.id in found for e in self.story.endings),
+            played=any(e.id in found for e in self.story.endings)
+            or bool(saved and "pick:yes" in saved["actions"]),
             endings=tuple((e.title, e.hint, e.id in found) for e in self.story.endings),
             note=note,
         )

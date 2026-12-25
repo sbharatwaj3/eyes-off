@@ -238,6 +238,36 @@ def test_paying(player):
     assert not p.game.view().choices[0].enabled
 
 
+def test_dr_kestrel_fixes_your_eyes(player):
+    p = player().say("yes").to("station", "clinic").say("no", "fix", "leave")
+    assert p.state.clear_until == p.state.minutes + 15 and p.state.promises == 1
+    assert p.game.view().eyes_minutes == 15
+    paid = player().say("yes").to("station", "clinic").shrug().do("talk:pay").say("yes")
+    paid.do("talk:kestrel").say("fix")
+    assert paid.state.clear_until == paid.state.minutes + 25
+
+
+def test_you_are_told_when_your_eyes_go_off(player):
+    p = player().say("yes").to("station", "clinic").say("no", "leave")
+    assert any(card.title == "BLURRY EYES" for card in p.cards)
+    p.game.state = replace(p.state, place="shop", minutes=p.state.late_since + 23)
+    p.cards.clear()
+    assert p.game.view().eyes_minutes == 1
+    p.do("stay")
+    assert [card.title for card in p.cards] == ["YOUR EYES ARE OFF"]
+    assert eyes(p.state) == BLIND
+
+
+def test_being_caught_costs_five_minutes_and_the_free_chance(player):
+    p = player().say("yes").to("station").shrug()
+    while not danger(NIGHT, p.state, "station"):
+        p.do("stay")
+    before = p.state
+    p.do("stay")
+    assert (p.state.minutes, p.state.caught) == (before.minutes + 5, 1)
+    assert "5 minutes" in p.cards[-1].text and p.game.view().lives == 1
+
+
 def test_oslo_gives_you_time(player):
     p = player().say("yes").to("station")
     left = p.game.view().minutes_left
@@ -267,7 +297,10 @@ def test_every_action_is_saved(player, tmp_path):
 
 def test_a_finished_night_is_written_down_once(player, tmp_path):
     ledger = Ledger(tmp_path / "ledger.db")
-    assert player().say("no").game.view().ending.new
+    p = player(practice=True).do("go:street")
+    assert ledger.load(load_story().revision)
+    p.do("stay", "go:corner", "stay", "stay", "go:shop").say("no")
+    assert p.game.view().ending.new
     assert ledger.found() == {"stayed_home": 1} and ledger.load(load_story().revision) is None
     assert not player().say("no").game.view().ending.new
 
@@ -293,6 +326,8 @@ def test_a_save_with_impossible_actions_is_refused(player):
     game = player().game
     with pytest.raises(HostError, match="damaged"):
         Game(game.story, game.maps, game.ledger, seed=1, practice=False, actions=("go:pier",))
+    with pytest.raises(HostError, match="damaged"):
+        Game(game.story, game.maps, game.ledger, seed=1, practice=False, actions=(7,))
 
 
 def test_a_file_that_is_not_ours_is_left_alone(tmp_path):

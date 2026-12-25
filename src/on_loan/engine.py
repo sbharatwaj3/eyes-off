@@ -71,7 +71,7 @@ class Game:
         for action in actions:
             try:
                 self._do(action)
-            except (NotPossible, StopIteration) as error:
+            except (NotPossible, StopIteration, AttributeError) as error:
                 raise HostError("The saved game is damaged and cannot be continued.") from error
 
     # --- for the screen
@@ -239,7 +239,7 @@ class Game:
             self.state = s
             return [Card("CAUGHT!", self.story.lessons["caught"])]
         if by:
-            self.state = replace(s, minutes=minutes + city.CAUGHT_MINUTES, caught=s.caught + 1)
+            self.state = replace(s, minutes=s.minutes + city.CAUGHT_MINUTES, caught=s.caught + 1)
             if self.state.caught >= 2:
                 return [Card("CAUGHT AGAIN!", f"It was the {by}. That was your last chance.")]
             self.state = replace(self.state, news=f"The {by} got you once. Don't let it happen again!")

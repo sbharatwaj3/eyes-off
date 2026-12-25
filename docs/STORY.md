@@ -54,9 +54,9 @@ After two walks VEX notices the late rent. Your eyes go blurry (no names), and 2
 | Gate | Tell her about her dad, pay, or promise | The bridge opens | Marrow; promises add up |
 | Clinic | Heat Glasses, a 15-minute fix, a check of the box | See danger or everything in the dark | Two promises: *Too Many Promises* |
 | Clinic | Keep the eyes for yourself | | *Somebody Else's Eyes* |
-| Pigeons | Take Tiko along, or keep Tiko safe | Tiko works the dishes much faster | If you are caught, so is Tiko |
+| Pigeons | Take Tiko along, or keep Tiko safe | Tiko opens the small door and works the dishes much faster | If you are caught, so is Tiko |
 | Sign | Free the drone, take its radio, or leave it | The drone lets you pass, or every lock opens | The drone |
-| Tunnel | Take VEX's list or let it float away | Turns Bruno; can be used on VEX | *A Quiet Deal*, Bruno |
+| Tunnel | Take VEX's list or let it float away | Turns Bruno; can be used on VEX | *A Thousand Names*, *A Quiet Deal*, Bruno |
 | Drain | Tie up the little boat | | *Two Seats* |
 | Anywhere | Break the seal | You learn the truth | *You Looked*, and the way to everything below |
 | Dishes | Show the whole city | VEX turns your eyes off for good | *Everybody Sees* |
@@ -64,7 +64,7 @@ After two walks VEX notices the late rent. Your eyes go blurry (no names), and 2
 | Anywhere | Pay VEX to see | 10 clear minutes | *They Followed You* |
 | When caught | Talk to Bruno | He stops catching you | Bruno |
 | Road | Get in the white car | | *VEX's Favorite* |
-| Pier | Give, help, sail or keep | | Seven different endings |
+| Pier | Give, give with the list, help, sail or keep | | What you know and owe picks the ending |
 
 The idea under all of it: every time you are kind to somebody, the city gets a little safer. The guard, the drone and the collector can all stop being a danger, and never because you beat them.
 
@@ -85,11 +85,13 @@ The first one that fits is the one you get, from top to bottom.
 | Rich and Sorry | Sell them |
 | Two Seats | Leave in the boat with Sable |
 | **Everybody Sees** | Show the city, then bring Sable her eyes |
+| A Thousand Names | Give Sable the box and the list |
 | You Tricked VEX | Say yes to VEX, then deliver to Sable |
 | Partners | Know the secret, refuse the money |
 | They Followed You | Deliver after paying VEX |
 | You Looked | Deliver with a broken seal |
 | Too Many Promises | Deliver owing two or more |
+| You Kept Her Secret | Find out what is in the box, and leave the seal alone |
 | The Perfect Runner | Deliver, and nothing else |
 | The Box on Your Shelf | Walk away with it |
 

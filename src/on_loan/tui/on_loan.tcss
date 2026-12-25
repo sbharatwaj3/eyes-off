@@ -49,8 +49,9 @@ Page { background: #000000 65%; }
     border: round #35D6E6; border-title-color: #FFE14D; border-title-style: bold;
     border-subtitle-color: #7890A0;
 }
-.body { height: auto; max-height: 70vh; margin-bottom: 1; scrollbar-size-vertical: 1; background: transparent; }
+.body { height: auto; max-height: 65vh; margin-bottom: 1; scrollbar-size-vertical: 1; background: transparent; }
 .body Static { height: auto; }
+.picks { height: auto; max-height: 14; scrollbar-size-vertical: 1; background: transparent; }
 .picture { color: #35D6E6; margin-bottom: 1; }
 
 /* --- title --- */

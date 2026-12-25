@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from functools import cache
 
-from on_loan.contracts import CLEAR, Line, Option, Scene, State, Story, World
+from on_loan.contracts import BLIND, CLEAR, Line, Option, Scene, State, Story, World
 from on_loan.data import load
 from on_loan.implants import eyes, knows_danger, knows_names
 from on_loan.world import danger, ways_to_goal
@@ -27,6 +27,8 @@ def facts(state: State) -> frozenset[str]:
         "practice": state.practice,
         "rent_late": state.late_since is not None,
         "eyes_clear": eyes(state) == CLEAR,
+        "eyes_off": eyes(state) == BLIND,
+        "everyone_free": {"broadcast", "delivered"} <= state.flags,
         "many_promises": state.promises >= 2,
         "caught": state.caught >= 2,
         "late": minutes_left(state) <= 0,
