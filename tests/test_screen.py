@@ -188,6 +188,7 @@ async def test_help_and_numbers(host):
         await press(pilot, "escape", "question_mark")
         assert "HOW TO PLAY" in text(app)
         await press(pilot, "escape", "9")
+        await press(pilot, "escape")  # must not close the game
         assert isinstance(app.screen, tui.GameScreen) and app.screen.session.state.turn == 0
         await press(pilot, "2")
         assert app.screen.session.state.turn == 1
@@ -249,7 +250,7 @@ async def test_help_during_a_conversation(host):
         app.start(lambda: host.new(practice=False, blind=False))
         await pilot.pause()
         await press(pilot, "h")
-        assert "no wrong answer" in text(app)
+        assert "Each answer changes" in text(app)
         await press(pilot, "enter")
         assert "SABLE" in text(app)
 

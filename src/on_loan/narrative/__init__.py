@@ -91,7 +91,7 @@ def hint(story: Story, world: World, state: State) -> str:
     if not knows_danger(state) and not coming:
         say = f'You can\'t see danger now. Pick "{labels["stay"]}". Then ask me again.'
     elif step == "stay":
-        say = f'The way you need is not safe yet. Pick "{labels["stay"]}". Then ask me again.'
+        say = f'My way is not safe yet. Pick "{labels["stay"]}". Or try any other SAFE road!'
     elif coming:
         say = f'Someone is coming right at you! Quick, pick "{labels[f"go:{step}"]}".'
     else:

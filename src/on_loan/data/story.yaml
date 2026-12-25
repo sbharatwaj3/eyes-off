@@ -1,10 +1,11 @@
 # The whole story. Short words, short sentences: a test checks the reading level.
 #
 # Flags are plain words that a choice `gives`. `when`/`needs` lists flags that must be set; "!flag" must not be.
+# The first answer is the one an impatient ENTER picks, so it is never the one that cannot be undone.
 # A choice disappears once it has nothing new to give (unless it says `repeat`). `again` keeps the conversation open after it.
 # docs/STORY.md explains who everyone is and how the choices lead to the endings.
 
-revision: "two-silver-eyes-3"
+revision: "two-silver-eyes-4"
 
 intro:
   - title: THE CITY
@@ -53,11 +54,11 @@ lessons:
   night: |-
     TIKO: "OK, this is the real thing! Three things on your map can catch you. The GUARD is on the bridge. The BIG DRONE is over the roofs. And the COLLECTOR is near the station. He takes people's eyes back for VEX.
 
-    An arrow shows where they go next. The little numbers show where each line in your list goes.
+    An arrow shows where they go next. No arrow? Then they stay. The little numbers show where each line in your list goes.
 
     Lost? Press H and I'll tell you what to do."
   talking: |-
-    TIKO: "There is no wrong answer! Pick what YOU want to do. If it costs something, you see it on the right. And don't worry, nobody can catch you while you talk."
+    TIKO: "Pick what YOU want to do. Each answer changes your story. If it costs something, you see it on the right. And don't worry, nobody can catch you while you talk."
 
 how_to_play: |-
   1. Take the box to PIER 9 before your time runs out.
@@ -68,20 +69,21 @@ how_to_play: |-
 
   4. You can be caught once. The second time, the game is over.
 
-  5. The people you meet will remember what you do. It changes how your story ends.
+  5. People remember what you do and what you promise. It changes how your story ends.
 
   Stuck? Press H. Tiko always knows the way.
 
 goals:
   - {when: [practice], text: Go to the SHOP and get the box.}
   - {when: [broadcast], text: "Everybody knows! Now bring the silver eyes to Sable, at PIER 9."}
+  - {when: [vex_deal, opened], text: "You choose: the VEX DESK, the DISHES, or Sable at PIER 9."}
   - {when: [vex_deal], text: "You choose: give the box to the VEX DESK, or to Sable at PIER 9."}
-  - {when: [opened], text: "You choose: show the city at the DISHES, or go to PIER 9."}
+  - {when: [opened], text: "You choose: show everyone the eyes at the DISHES, or go to PIER 9."}
   - {when: [], text: Take the box to PIER 9.}
 
 things:
   heat: {name: Heat Glasses, power: You see DANGER even when your eyes are off.}
-  biscuit: {name: Biscuit, power: You see the MAP and all the names even when your eyes are off.}
+  biscuit: {name: Biscuit, power: You see the MAP and all the names even when your eyes are off. She does not see danger.}
   radio: {name: Drone Radio, power: It opens every locked door.}
   list: {name: The List, power: It shows that VEX cheats. Someone may want to see it.}
   boat: {name: Little Boat, power: It waits for you under PIER 9.}
@@ -145,12 +147,6 @@ scenes:
 
           But I hear you have a box. I want that box! Bring it to my DESK, and your eyes will be free."
     options:
-      - id: "yes"
-        say: OK, VEX. I'll bring you the box.
-        gives: [vex_deal]
-        reply: |-
-          "Wonderful!" The whole world turns sharp and bright. "I will be watching. With YOUR eyes, of course."
-        now: Your eyes stay CLEAR all night. VEX waits for you at the VEX DESK. You can still change your mind.
       - id: why
         say: Why do you want it?
         gives: [asked_vex]
@@ -163,6 +159,12 @@ scenes:
         reply: |-
           "Then enjoy the dark," says VEX. Click.
         now: VEX will not help you now. But you have ears, and you have Tiko.
+      - id: "yes"
+        say: OK, VEX. I'll bring you the box.
+        gives: [vex_deal]
+        reply: |-
+          "Wonderful!" The whole world turns sharp and bright. "I will be watching. With YOUR eyes, of course."
+        now: Your eyes stay CLEAR all night. VEX waits for you at the VEX DESK. You can still change your mind.
 
   # ---------------------------------------------------------------- the station
   oslo:
@@ -242,13 +244,6 @@ scenes:
         text: |-
           The screen on the desk smiles at you. "You came! Put my box on the desk, please."
     options:
-      - id: give
-        say: Here, VEX. Take the box.
-        gives: [gave_vex]
-      - id: list
-        say: I have your list, VEX. I know that you cheat.
-        needs: [list, "!refused_hush"]
-        goto: hush_offer
       - id: pizza
         say: It's a pizza.
         needs: ["!vex_deal", "!past_desk"]
@@ -264,6 +259,10 @@ scenes:
         reply: |-
           A blue light goes up and down, up and down. The box is so warm that the machine thinks it is a cat. "Next!" says VEX.
         now: You are through.
+      - id: list
+        say: I have your list, VEX. I know that you cheat.
+        needs: [list, "!refused_hush"]
+        goto: hush_offer
       - id: later
         say: I need a little more time.
         needs: [vex_deal, "!past_desk"]
@@ -273,20 +272,23 @@ scenes:
       - id: leave
         say: Walk past the desk.
         needs: [past_desk]
+      - id: give
+        say: Here, VEX. Take the box.
+        gives: [gave_vex]
 
   hush_offer:
     who: VEX
     text: |-
       VEX stops smiling. "Give me the list and the box. Tell nobody. Then you will never pay for your eyes again."
     options:
-      - id: "yes"
-        say: OK. I will tell nobody.
-        gives: [hush]
       - id: "no"
         say: No. People should know.
         gives: [refused_hush, past_desk]
         reply: |-
           "Who will believe YOU?" says VEX. But the smile does not come back.
+      - id: "yes"
+        say: OK. I will tell nobody.
+        gives: [hush]
 
   # ---------------------------------------------------------------- the clinic
   kestrel:
@@ -341,13 +343,13 @@ scenes:
 
       But these eyes belong to someone. If you keep them, she stays in the dark."
     options:
-      - id: "yes"
-        say: Do it. I want to keep them.
-        gives: [new_eyes]
       - id: "no"
         say: No. That would be wrong.
         reply: |-
           "Good," says Dr. Kestrel, and she turns off the big lamp.
+      - id: "yes"
+        say: Do it. I want to keep them.
+        gives: [new_eyes]
 
   # ---------------------------------------------------------------- the pigeons
   tiko:
@@ -376,7 +378,7 @@ scenes:
         again: true
         reply: |-
           Biscuit lands on your head. She has a tiny camera. "She flies ahead and shows you the map. But you owe me one!"
-        now: You have BISCUIT. You see the map and the names even when your eyes are off. You owe Tiko a promise.
+        now: You have BISCUIT. You see the map and the names even when your eyes are off. But listen for danger! You owe Tiko a promise.
       - id: come
         say: Come with me, Tiko. I need you.
         needs: ["!tiko_safe"]
@@ -587,6 +589,8 @@ scenes:
     text: |-
       If you break the red seal, you can't fix it. Sable will know that you looked.
     options:
+      - id: "no"
+        say: Leave it closed.
       - id: "yes"
         say: Break it.
         minutes: 1
@@ -596,8 +600,6 @@ scenes:
 
           A white room at VEX. A man with a long list of names. "All of these people paid," he says. "Turn them off anyway. They will pay us twice!" And he laughs. On the eyes there is a name: ILSE.
         now: "The eyes are proof that VEX cheats! The giant DISHES could show them to the whole city."
-      - id: "no"
-        say: Leave it closed.
 
   # ---------------------------------------------------------------- paying VEX
   pay:
@@ -794,7 +796,7 @@ endings:
     text: |-
       "You don't want the money?" says Sable. "Then you must want something bigger." She shakes your hand.
 
-      Your eyes stay off for now. But the next night there is a knock on your door. Two chairs, one lamp, one plan. VEX has no idea what is coming.
+      You still can't pay your rent. But the next night there is a knock on your door. Two chairs, one lamp, one plan. VEX has no idea what is coming.
   - id: followed
     when: [delivered, paid]
     title: They Followed You

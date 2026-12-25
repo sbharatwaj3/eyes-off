@@ -178,7 +178,7 @@ night:
       look: A wide, wet road beside the sea. You can see the lamp on PIER 9 from here.
       dark: Cars hiss past in the rain. You can smell the sea.
       roads:
-        - {to: pier, go: Walk to the lamp, minutes: 3, sound: a bell on a boat}
+        - {to: pier, go: Walk along the sea, minutes: 3, sound: a bell on a boat}
         - {to: dishes, go: Climb the cable, minutes: 6, sound: a deep hum}
         - {to: desk, go: Walk back in, minutes: 4, sound: soft music}
     - id: pier

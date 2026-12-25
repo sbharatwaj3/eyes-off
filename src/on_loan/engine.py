@@ -23,7 +23,7 @@ from on_loan.contracts import (
     View,
     World,
 )
-from on_loan.implants import BLURRY_MINUTES, eyes, look_at_map, minutes_until_worse, road_choices
+from on_loan.implants import BLURRY_MINUTES, eyes, look_at_map, minutes_until_worse, road_choices, sees_ads
 from on_loan.narrative import (
     Ledger,
     can_talk,
@@ -36,6 +36,7 @@ from on_loan.narrative import (
     options,
 )
 
+ADS_NEWS = "VEX is putting ads on your map, because you did not pay."
 PAID_MINUTES, FIXED_MINUTES = 10, 15
 MOVES_BEFORE_RENT = 2
 
@@ -129,7 +130,7 @@ class Game:
             else place.dark
             if eyes(s) == BLIND
             else place.look,
-            news=s.news,
+            news=s.news or (ADS_NEWS if sees_ads(s) else ""),
             map=look_at_map(self.world, s),
             choices=tuple(choices),
             things=tuple(f"{t.name}: {t.power}" for flag, t in story.things.items() if flag in s.flags),

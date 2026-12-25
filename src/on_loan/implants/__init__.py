@@ -38,6 +38,10 @@ def knows_names(state: State) -> bool:
     return eyes(state) == CLEAR or "biscuit" in state.flags
 
 
+def sees_ads(state: State) -> bool:
+    return eyes(state) == BLURRY and state.minutes - state.late_since >= ADS_AFTER
+
+
 def road_choices(world: World, state: State) -> list[Choice]:
     choices = []
     for road in roads(world, state):
@@ -71,9 +75,14 @@ def look_at_map(world: World, state: State) -> Map | None:
     for place in world.places:
         y = next(i for i, row in enumerate(rows) if place.name in row)
         spots[place.id] = (rows[y].index(place.name), y)
+    never_hidden = {
+        state.place,
+        world.goal,
+        "dishes" if "opened" in state.flags else "",
+    }  # the goal line says it
     for place in world.places:
         x, y = spots[place.id]
-        if not knows_names(state) and place.id not in (state.place, world.goal):
+        if not knows_names(state) and place.id not in never_hidden:
             size = len(place.name)
             rows[y] = rows[y][:x] + "░" * size + rows[y][x + size :]
 
@@ -95,7 +104,7 @@ def look_at_map(world: World, state: State) -> Map | None:
             x += crowd.get(place, 0)
             crowd[place] = crowd.get(place, 0) + len(text) + 1
             tags.append(Tag(x, y + 1, text, "friend" if friendly else "danger"))
-    if sight == BLURRY and state.minutes - state.late_since >= ADS_AFTER:
+    if sees_ads(state):
         tags += _ads(state, rows, tags)
     return Map(tuple(rows), tuple(tags))
 
@@ -104,6 +113,9 @@ def _ads(state: State, rows: list[str], taken: list[Tag]) -> list[Tag]:
     """Annoying, but never on top of anything you need."""
     rng = random.Random(state.turn)
     cells = {(tag.x + i, tag.y) for tag in taken for i in range(-1, len(tag.text) + 1)}
+    cells |= {
+        (x, y) for y, row in enumerate(rows) for x, char in enumerate(row) if char.isalnum() or char == "░"
+    }
     ads = []
     for _ in range(40):
         x, y = rng.randrange(8, 58), rng.randrange(len(rows))

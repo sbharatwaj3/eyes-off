@@ -191,7 +191,7 @@ class GameScreen(Screen[None]):
         *NUMBERS,
         Binding("h,H", "hint", show=False),
         Binding("question_mark", "help", show=False),
-        Binding("q,Q,escape", "app.leave", show=False),
+        Binding("q,Q", "app.leave", show=False),
     ]
     AUTO_FOCUS = None
 
@@ -331,7 +331,8 @@ def status_line(view: View) -> Content:
         parts = [("LAST CHANCE!", ".warn"), " ", *parts]
     if view.eyes_minutes is not None:
         left = view.eyes_minutes
-        parts.append(f" ({left} left)" if view.eyes == CLEAR else f" (OFF in {left})")
+        unit = " min" if view.lives == 2 else ""  # LAST CHANCE! needs the room
+        parts.append(f" ({left}{unit} left)" if view.eyes == CLEAR else f" (OFF in {left}{unit})")
     parts += [
         "  TIME LEFT ",
         (f"{view.minutes_left} min", ".warn" if view.minutes_left <= 15 else ".emph"),
