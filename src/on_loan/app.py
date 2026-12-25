@@ -57,7 +57,7 @@ class LocalHost:
 
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="on-loan", description="Your eyes are rented, the rent is late, and you have a box to deliver."
+        prog="eyesoff", description="Your eyes are rented, the rent is late, and you have a box to deliver."
     )
     parser.add_argument("--seed", type=int, help="play a certain night again (default: random)")
     parser.add_argument("--start-blind", action="store_true", help="hard mode: start with your eyes off")
@@ -91,7 +91,7 @@ def main(argv: list[str] | None = None) -> int:
             return _reset(path)
         host = LocalHost(path, seed=args.seed)
     except HostError as problem:
-        print(f"on-loan: {problem}", file=sys.stderr)
+        print(f"eyesoff: {problem}", file=sys.stderr)
         print("Move that file away, or choose another with --ledger-path.", file=sys.stderr)
         return 1
     app = OnLoanApp(host, start_blind=args.start_blind)

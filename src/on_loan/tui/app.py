@@ -146,7 +146,7 @@ class TitleScreen(Screen[None]):
             self.info, note = None, str(error)
         with Vertical(id="title"):
             yield Static(Content(EYE), id="eye")
-            yield Static(Content("Y O U R   E Y E S   A R E   O N   L O A N"), id="logo")
+            yield Static(Content("E Y E S   O F F"), id="logo")
             yield Static(Content("One box. One night. Don't let them turn your eyes off."), id="tagline")
             if self.info and (note := self.info.note) or note:
                 yield Static(Content(note), id="note")
@@ -420,7 +420,7 @@ class SmallScreen(Screen[None]):
 
 class OnLoanApp(App[None]):
     CSS_PATH = "on_loan.tcss"
-    TITLE = "Your Eyes Are On Loan"
+    TITLE = "Eyes Off"
     ENABLE_COMMAND_PALETTE = False
 
     def __init__(self, host: Host, *, start_blind: bool = False) -> None:

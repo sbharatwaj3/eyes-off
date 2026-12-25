@@ -1,4 +1,4 @@
-# Your Eyes Are On Loan
+# Eyes Off
 
 A choose-your-own-adventure sneaking game for the terminal. The screen is your eyesight, and the rent on your eyes is late.
 
@@ -13,9 +13,11 @@ You need [uv](https://docs.astral.sh/uv/). It uses a Python 3.12 or newer that y
 ```
 git clone https://github.com/sbharatwaj3/eyes-on-loan
 cd eyes-on-loan
-uv sync --locked
-uv run --locked on-loan
+uv tool install --editable .
+eyesoff
 ```
+
+`eyesoff` now works from any folder (if the command is not found, run `uv tool update-shell` and open a new terminal). It runs the game from the folder you cloned, so keep that folder. To remove the command: `uv tool uninstall eyesoff`. To play without installing: `uv run --locked eyesoff`.
 
 The game needs no network once installed. Use a terminal of at least 80x24; 140x40 is roomier.
 

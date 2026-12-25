@@ -1,4 +1,4 @@
-# ON-LOAN — Agent Operating Rules
+# EYES OFF — Agent Operating Rules
 
 ## The one rule above all
 Someone who has never seen the game, and reads like an eight-year-old, must always know three things: what the goal is, what they can do now, and why something happened. The puzzle may be hard. The question may never be unclear.
@@ -18,5 +18,5 @@ Someone who has never seen the game, and reads like an eight-year-old, must alwa
 ## Verification Commands
 - Run full test suite: `uv run --locked pytest`
 - Lint check: `uv run --locked ruff check .`
-- Launch game: `uv run --locked on-loan`
-- Launch hard mode: `uv run --locked on-loan --start-blind`
+- Launch game: `uv run --locked eyesoff`
+- Launch hard mode: `uv run --locked eyesoff --start-blind`

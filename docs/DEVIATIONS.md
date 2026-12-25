@@ -8,6 +8,7 @@ The rented eyes that fade in steps, the box for Pier 9 before 04:00, three route
 
 ## Changed
 
+0. **New name.** The spec calls the game "Your Eyes Are On Loan". It is now Eyes Off, and `eyesoff` starts it. The Python package is still called `on_loan`.
 1. **One list instead of ten keys.** Movement, talking, waiting, listening, paying and the box are lines in one list.
 2. **Danger is said in words.** The spec let the player work it out from patrol headings and sound cues. Now each road says `SAFE`, `DANGER` or `?`. The puzzle is where to go, when, and at what price, not how to read the screen.
 3. **A story opening and a practice level.**

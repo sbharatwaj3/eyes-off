@@ -1,7 +1,7 @@
 [project]
-name = "on-loan"
+name = "eyesoff"
 version = "0.1.0"
-description = "Your Eyes Are On Loan: a cyberpunk terminal game where the interface is your repossessable eyesight."
+description = "Eyes Off: a sneaking adventure for the terminal, where the screen is your rented eyesight."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
@@ -11,11 +11,14 @@ dependencies = [
 ]
 
 [project.scripts]
-on-loan = "on_loan.app:main"
+eyesoff = "on_loan.app:main"
 
 [build-system]
 requires = ["uv_build>=0.14.0,<0.15.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "on_loan"  # the working title
 
 [tool.uv]
 # Windows Smart App Control blocks the unsigned Python that uv downloads; an installed one is signed.
